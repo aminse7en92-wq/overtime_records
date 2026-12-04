@@ -1,131 +1,1149 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#1e3a8a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="مدیریت اضافه‌کاری">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
   <title>مدیریت اضافه‌کاری پرسنل</title>
-
-  <!-- Supabase & SheetJS (Excel) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-  <!-- فونت وزیرمتن -->
-  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
-
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --primary: #1d4ed8; --primary-hover: #1e40af;
-      --success: #059669; --danger: #dc2626; --warning: #d97706;
-      --bg-color: #f8fafc; --card-bg: #ffffff;
-      --text-main: #1e293b; --text-muted: #64748b; --border-color: #e2e8f0;
+      --bg-color: #f1f5f9;
+      --surface-color: #ffffff;
+      --surface-muted: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
       font-family: 'Vazirmatn', Tahoma, sans-serif;
-      background: var(--bg-color); margin: 0;
-      padding: 15px 15px 95px 15px;
-      direction: rtl; color: var(--text-main);
+      background: var(--bg-color);
+      margin: 0;
+      padding: 16px 16px 96px 16px;
+      direction: rtl;
+      color: var(--text-main);
+      line-height: 1.65;
     }
 
-    .container { max-width: 520px; margin: 0 auto; }
-    h2, h3 { text-align: center; font-weight: 700; margin-bottom: 18px; }
-
-    .dashboard-header {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: white; padding: 20px; border-radius: 16px; text-align: center;
-      margin-bottom: 18px; box-shadow: 0 4px 15px rgba(29, 78, 216, 0.2);
-    }
-    .dashboard-header h2 { margin: 0; font-size: 1.2rem; color: white; line-height: 1.6; }
-    .dashboard-header p { margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.9; }
-
-    .user-welcome-card {
-      background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e3a8a;
-      padding: 10px 14px; border-radius: 12px; margin-bottom: 15px;
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
     }
 
-    .form-group { margin-bottom: 14px; }
-    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+    .card {
+      background: var(--surface-color);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .login-wrapper {
+      max-width: 420px;
+      margin: 48px auto;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .header-sub {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--surface-color);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface-color);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
 
     input, select, textarea {
-      width: 100%; padding: 12px; border: 1.5px solid var(--border-color);
-      border-radius: 10px; box-sizing: border-box; font-family: inherit;
-      font-size: 16px; background: var(--card-bg); transition: all 0.2s ease; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1); }
-
-    .duration-group { display: flex; gap: 10px; align-items: center; }
-    .duration-box { flex: 1; }
-    .duration-box input { text-align: center; direction: ltr; font-weight: bold; }
-
-    .search-input {
-      background: #f1f5f9 url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%2364748b" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>') no-repeat right 12px center;
-      background-size: 16px;
-      padding-right: 36px; margin-bottom: 12px; border: 1px solid var(--border-color);
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: var(--text-main);
     }
 
-    button {
-      width: 100%; background: var(--primary); color: white; border: none;
-      font-weight: 700; font-size: 1rem; padding: 13px; border-radius: 10px;
-      cursor: pointer; margin-top: 8px; transition: background 0.2s ease;
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
-    button:active { transform: scale(0.98); }
-    button:disabled { background: #94a3b8; cursor: not-allowed; }
 
-    .btn-success { background: var(--success); }
-    .btn-small { width: auto; padding: 6px 11px; font-size: 0.78rem; margin-top: 0; border-radius: 8px; }
-    .btn-delete { background: #fee2e2; color: var(--danger); }
-    .btn-delete:hover { background: var(--danger); color: white; }
-    .btn-edit { background: #fef3c7; color: var(--warning); }
-    .btn-edit:hover { background: var(--warning); color: white; }
-    .btn-close { background: #e2e8f0; color: var(--text-main); }
-
-    .hidden { display: none !important; }
-    .status { margin-top: 12px; font-size: 0.9rem; text-align: center; font-weight: bold; }
-
-    .card, .item-card {
-      background: var(--card-bg); border: 1px solid var(--border-color); padding: 15px;
-      border-radius: 12px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
     }
-    .item-card { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; gap: 10px; }
-    .item-info { flex: 1; }
-    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-muted);
+      font-weight: 700;
+      color: #334155;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .alert-error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .alert-info {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
     .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 0.78rem;
-      font-weight: bold; background: #dbeafe; color: #1e40af; margin-bottom: 4px;
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #1e293b;
     }
 
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
-    .stat-box { background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; text-align: center; }
-    .stat-box strong { display: block; font-size: 1.2rem; color: var(--primary); margin-top: 4px; }
-
-    /* تقویم شمسی */
-    .calendar-container { background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
-    .calendar-header-title { text-align: center; font-weight: bold; font-size: 1.05rem; color: var(--primary); margin-bottom: 10px; }
-    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-    .calendar-day-name { font-size: 0.75rem; font-weight: bold; color: var(--text-muted); padding-bottom: 6px; }
-    .calendar-cell { font-size: 0.85rem; padding: 9px 0; border-radius: 6px; background: #f8fafc; color: var(--text-main); }
-    .calendar-cell.empty { background: transparent; }
-    .calendar-cell.today { background: var(--primary); color: white; font-weight: bold; }
-
-    .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 16px; }
-    .modal-content { background: var(--card-bg); padding: 22px; border-radius: 16px; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-
-    .tab-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff;
-      border-top: 1px solid var(--border-color);
-      display: flex; justify-content: space-around; padding: 8px 0;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.04); z-index: 1000;
+    @media (max-width: 640px) {
+      body {
+        padding: 10px 10px 84px 10px;
+      }
+      .card {
+        padding: 14px;
+      }
     }
-    .tab-item { flex: 1; text-align: center; background: none; border: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 600; padding: 4px 0; margin: 0; cursor: pointer; }
-    .tab-item.active { color: var(--primary); }
-    .tab-item span { display: block; font-size: 1.25rem; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- بخش ورود -->
+    <div id="loginSection" class="login-wrapper">
+      <div class="card">
+        <h1 style="margin: 0 0 8px 0; font-size: 1.35rem; font-weight: 800;">ورود به سیستم اضافه‌کاری</h1>
+        <p style="margin: 0 0 18px 0; color: var(--text-muted); font-size: 0.9rem;">
+          با ایمیل و رمز عبور حساب Supabase وارد پنل مدیریت شوید.
+        </p>
 
-    #loginSection { margin-top: 25%; background: var(--
+        <div id="loginAlert" class="alert alert-error hidden"></div>
+
+        <form id="loginForm">
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label for="loginEmail">ایمیل</label>
+            <input id="loginEmail" type="email" required placeholder="example@domain.com" autocomplete="username" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="loginPassword">رمز عبور</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password" />
+          </div>
+
+          <button id="loginBtn" type="submit" class="btn btn-primary" style="width: 100%;">
+            ورود به پنل
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- بخش اصلی برنامه -->
+    <div id="appSection" class="hidden">
+      <div class="header-bar">
+        <div>
+          <h1 class="header-title">سامانه ثبت و گزارش اضافه‌کاری پرسنل</h1>
+          <div class="header-sub">
+            <span id="liveJalaliDate">در حال دریافت تاریخ...</span> |
+            <span id="liveClock">--:--:--</span> |
+            <span id="currentUserEmail"></span>
+          </div>
+        </div>
+        <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">خروج از حساب</button>
+      </div>
+
+      <div id="globalAlert" class="alert hidden"></div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="dashboardTab">داشبورد</button>
+        <button type="button" class="tab-btn" data-tab="recordTab">ثبت ساعت</button>
+        <button type="button" class="tab-btn" data-tab="recordsTab">سوابق ثبت‌شده</button>
+        <button type="button" class="tab-btn" data-tab="staffTab">مدیریت پرسنل</button>
+        <button type="button" class="tab-btn" data-tab="exportTab">خروجی اکسل</button>
+      </div>
+
+      <!-- تب ۱: داشبورد -->
+      <section id="dashboardTab" class="tab-panel">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">تعداد کل پرسنل فعال</div>
+            <div id="statStaffCount" class="stat-value">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">تعداد کل ردیف‌های ثبت‌شده</div>
+            <div id="statRecordsCount" class="stat-value">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">مجموع کل اضافه‌کاری</div>
+            <div id="statTotalDuration" class="stat-value">00:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">اضافه‌کاری امروز</div>
+            <div id="statTodayDuration" class="stat-value">00:00</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin: 0 0 12px 0; font-size: 1.05rem;">آخرین اضافه‌کاری‌های ثبت‌شده</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>کد پرسنلی</th>
+                  <th>نام و نام خانوادگی</th>
+                  <th>تاریخ</th>
+                  <th>مدت (ساعت:دقیقه)</th>
+                  <th>توضیحات</th>
+                </tr>
+              </thead>
+              <tbody id="recentRecordsBody">
+                <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">در حال بارگذاری...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب ۲: ثبت ساعت -->
+      <section id="recordTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 id="recordFormTitle" style="margin: 0 0 14px 0; font-size: 1.08rem;">ثبت اضافه‌کاری جدید</h2>
+          <form id="overtimeForm">
+            <input type="hidden" id="editingRecordId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="staffFilterInput">جستجوی سریع پرسنل</label>
+                <input id="staffFilterInput" type="text" placeholder="نام یا کد پرسنلی را بنویسید..." />
+              </div>
+
+              <div class="form-group">
+                <label for="recordStaffSelect">انتخاب پرسنل *</label>
+                <select id="recordStaffSelect" required></select>
+              </div>
+
+              <div class="form-group">
+                <label for="recordDateInput">تاریخ شمسی (YYYY/MM/DD) *</label>
+                <input id="recordDateInput" type="text" required placeholder="1405/09/14" />
+              </div>
+
+              <div class="form-group">
+                <label for="recordHoursInput">ساعت *</label>
+                <input id="recordHoursInput" type="number" min="0" max="99" required value="0" />
+              </div>
+
+              <div class="form-group">
+                <label for="recordMinutesInput">دقیقه *</label>
+                <input id="recordMinutesInput" type="number" min="0" max="59" required value="0" />
+              </div>
+
+              <div class="form-group">
+                <label for="recordDescInput">توضیحات</label>
+                <input id="recordDescInput" type="text" placeholder="بابت شیفت، خط بسته‌بندی، ..." />
+              </div>
+            </div>
+
+            <div class="actions-row" style="margin-top: 16px;">
+              <button id="submitRecordBtn" type="submit" class="btn btn-success">ثبت اضافه‌کاری</button>
+              <button id="cancelEditRecordBtn" type="button" class="btn btn-outline hidden">انصراف از ویرایش</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- تب ۳: سوابق -->
+      <section id="recordsTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group">
+              <label for="searchRecordsInput">جستجو در نام، کد یا توضیحات</label>
+              <input id="searchRecordsInput" type="text" placeholder="مثلاً نام فرد یا تاریخ..." />
+            </div>
+            <div class="form-group">
+              <label for="filterDateFrom">از تاریخ شمسی</label>
+              <input id="filterDateFrom" type="text" placeholder="1405/09/01" />
+            </div>
+            <div class="form-group">
+              <label for="filterDateTo">تا تاریخ شمسی</label>
+              <input id="filterDateTo" type="text" placeholder="1405/09/30" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>کد پرسنلی</th>
+                  <th>نام و نام خانوادگی</th>
+                  <th>تاریخ</th>
+                  <th>مدت</th>
+                  <th>توضیحات</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب ۴: مدیریت پرسنل -->
+      <section id="staffTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 id="staffFormTitle" style="margin: 0 0 14px 0; font-size: 1.08rem;">افزودن پرسنل جدید</h2>
+          <form id="staffForm">
+            <input type="hidden" id="editingStaffId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="staffCodeInput">کد پرسنلی *</label>
+                <input id="staffCodeInput" type="text" required placeholder="مثلاً 101" />
+              </div>
+              <div class="form-group">
+                <label for="staffNameInput">نام و نام خانوادگی *</label>
+                <input id="staffNameInput" type="text" required placeholder="نام کامل پرسنل" />
+              </div>
+              <div class="form-group">
+                <label for="staffRoleInput">سمت / واحد</label>
+                <input id="staffRoleInput" type="text" placeholder="مثلاً اپراتور خط" />
+              </div>
+            </div>
+            <div class="actions-row" style="margin-top: 14px;">
+              <button type="submit" class="btn btn-primary">ذخیره پرسنل</button>
+              <button id="cancelEditStaffBtn" type="button" class="btn btn-outline hidden">انصراف</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="form-group" style="max-width: 340px; margin-bottom: 12px;">
+            <label for="searchStaffInput">جستجو در لیست پرسنل</label>
+            <input id="searchStaffInput" type="text" placeholder="نام یا کد پرسنلی..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>کد پرسنلی</th>
+                  <th>نام و نام خانوادگی</th>
+                  <th>سمت / واحد</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب ۵: خروجی اکسل -->
+      <section id="exportTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 style="margin: 0 0 10px 0; font-size: 1.08rem;">خروجی اکسل ماتریسی (.xlsx)</h2>
+          <p style="margin: 0 0 16px 0; color: var(--text-muted); font-size: 0.9rem;">
+            بازه تاریخ شمسی را وارد کنید تا فایل اکسل شامل جدول ماتریسی روزانه و شیت ریز ثبت‌ها ساخته و دانلود شود.
+          </p>
+
+          <div class="form-grid" style="max-width: 560px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="exportDateFrom">از تاریخ شمسی</label>
+              <input id="exportDateFrom" type="text" placeholder="1405/09/01" />
+            </div>
+            <div class="form-group">
+              <label for="exportDateTo">تا تاریخ شمسی</label>
+              <input id="exportDateTo" type="text" placeholder="1405/09/30" />
+            </div>
+          </div>
+
+          <button id="exportExcelBtn" type="button" class="btn btn-success">
+            دانلود فایل اکسل (.xlsx)
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://rqkbmeslidpzgfhqkzxt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_fDrY_8PBmdvcBYYUuknzWQ_UYXHn1cF";
+
+    const sbClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let currentUser = null;
+    let staffList = [];
+    let recordsList = [];
+
+    function toPersianDigits(str) {
+      return String(str).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    function toEnglishDigits(str) {
+      return String(str || "")
+        .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .trim();
+    }
+
+    function formatDuration(totalMinutes) {
+      const mins = Math.max(0, Number(totalMinutes) || 0);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function getTodayJalali() {
+      try {
+        const parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(new Date());
+        const y = toEnglishDigits(parts.find((p) => p.type === "year")?.value || "");
+        const m = toEnglishDigits(parts.find((p) => p.type === "month")?.value || "");
+        const d = toEnglishDigits(parts.find((p) => p.type === "day")?.value || "");
+        return `${y}/${m}/${d}`;
+      } catch {
+        return "";
+      }
+    }
+
+    function updateClockAndDate() {
+      const now = new Date();
+      const clockEl = document.getElementById("liveClock");
+      const dateEl = document.getElementById("liveJalaliDate");
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString("fa-IR");
+      }
+      if (dateEl) {
+        const todayStr = getTodayJalali();
+        dateEl.textContent = todayStr ? `امروز: ${toPersianDigits(todayStr)}` : "";
+      }
+    }
+
+    function showAlert(elId, message, type = "error") {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = message;
+      el.className = `alert alert-${type}`;
+      el.classList.remove("hidden");
+    }
+
+    function hideAlert(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.add("hidden");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.id !== tabId);
+      });
+    }
+
+    async function loadAllData() {
+      if (!sbClient) {
+        showAlert("globalAlert", "خطا در بارگذاری کتابخانه اتصال به دیتابیس.", "error");
+        return;
+      }
+
+      const [staffRes, recordsRes] = await Promise.all([
+        sbClient.from("staff").select("*").order("personnel_code", { ascending: true }),
+        sbClient.from("overtime_records").select("*").order("created_at", { ascending: false })
+      ]);
+
+      if (staffRes.error) {
+        showAlert("globalAlert", "خطا در دریافت لیست پرسنل: " + staffRes.error.message, "error");
+      } else {
+        staffList = staffRes.data || [];
+      }
+
+      if (recordsRes.error) {
+        showAlert("globalAlert", "خطا در دریافت سوابق اضافه‌کاری: " + recordsRes.error.message, "error");
+      } else {
+        recordsList = recordsRes.data || [];
+      }
+
+      populateStaffSelect();
+      renderDashboard();
+      renderRecordsTable();
+      renderStaffTable();
+    }
+
+    function getStaffInfo(record) {
+      const found = staffList.find(
+        (s) =>
+          s.id === record.staff_id ||
+          String(s.personnel_code || "") === String(record.personnel_code || "")
+      );
+      return {
+        code: record.personnel_code || found?.personnel_code || "-",
+        name: record.staff_name || found?.full_name || "نامشخص",
+        role: found?.role || ""
+      };
+    }
+
+    function populateStaffSelect(filterText = "") {
+      const select = document.getElementById("recordStaffSelect");
+      if (!select) return;
+      const q = toEnglishDigits(filterText).toLowerCase();
+      const filtered = staffList.filter((s) => {
+        const code = String(s.personnel_code || "").toLowerCase();
+        const name = String(s.full_name || "").toLowerCase();
+        return !q || code.includes(q) || name.includes(q);
+      });
+
+      select.innerHTML = "";
+      if (filtered.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "پرسنلی یافت نشد";
+        select.appendChild(opt);
+        return;
+      }
+
+      filtered.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.personnel_code || ""} - ${s.full_name || ""}`;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderDashboard() {
+      const todayJalali = getTodayJalali();
+      let totalMins = 0;
+      let todayMins = 0;
+
+      recordsList.forEach((r) => {
+        const m = Number(r.total_minutes) || 0;
+        totalMins += m;
+        const recDate = toEnglishDigits(r.jalali_date || "");
+        if (todayJalali && recDate === todayJalali) {
+          todayMins += m;
+        }
+      });
+
+      document.getElementById("statStaffCount").textContent = toPersianDigits(staffList.length);
+      document.getElementById("statRecordsCount").textContent = toPersianDigits(recordsList.length);
+      document.getElementById("statTotalDuration").textContent = toPersianDigits(formatDuration(totalMins));
+      document.getElementById("statTodayDuration").textContent = toPersianDigits(formatDuration(todayMins));
+
+      const recentBody = document.getElementById("recentRecordsBody");
+      const recent = recordsList.slice(0, 8);
+      if (recent.length === 0) {
+        recentBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">هنوز سابقه اضافه‌کاری ثبت نشده است.</td></tr>`;
+        return;
+      }
+
+      recentBody.innerHTML = recent
+        .map((r) => {
+          const info = getStaffInfo(r);
+          return `
+            <tr>
+              <td>${toPersianDigits(info.code)}</td>
+              <td>${info.name}</td>
+              <td>${toPersianDigits(r.jalali_date || "")}</td>
+              <td><span class="badge">${toPersianDigits(formatDuration(r.total_minutes))}</span></td>
+              <td>${r.description || "-"}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderRecordsTable() {
+      const body = document.getElementById("recordsTableBody");
+      const searchQ = toEnglishDigits(document.getElementById("searchRecordsInput")?.value || "").toLowerCase();
+      const fromDate = toEnglishDigits(document.getElementById("filterDateFrom")?.value || "");
+      const toDate = toEnglishDigits(document.getElementById("filterDateTo")?.value || "");
+
+      const filtered = recordsList.filter((r) => {
+        const info = getStaffInfo(r);
+        const recDate = toEnglishDigits(r.jalali_date || "");
+        const desc = String(r.description || "").toLowerCase();
+        const matchesText =
+          !searchQ ||
+          String(info.code).toLowerCase().includes(searchQ) ||
+          String(info.name).toLowerCase().includes(searchQ) ||
+          desc.includes(searchQ) ||
+          recDate.includes(searchQ);
+        const matchesFrom = !fromDate || recDate >= fromDate;
+        const matchesTo = !toDate || recDate <= toDate;
+        return matchesText && matchesFrom && matchesTo;
+      });
+
+      if (filtered.length === 0) {
+        body.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">موردی مطابق فیلتر پیدا نشد.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = filtered
+        .map((r) => {
+          const info = getStaffInfo(r);
+          return `
+            <tr>
+              <td>${toPersianDigits(info.code)}</td>
+              <td>${info.name}</td>
+              <td>${toPersianDigits(r.jalali_date || "")}</td>
+              <td><span class="badge">${toPersianDigits(formatDuration(r.total_minutes))}</span></td>
+              <td>${r.description || "-"}</td>
+              <td>
+                <div class="actions-row">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="startEditRecord('${r.id}')">ویرایش</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">حذف</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderStaffTable() {
+      const body = document.getElementById("staffTableBody");
+      const q = toEnglishDigits(document.getElementById("searchStaffInput")?.value || "").toLowerCase();
+
+      const filtered = staffList.filter((s) => {
+        const code = String(s.personnel_code || "").toLowerCase();
+        const name = String(s.full_name || "").toLowerCase();
+        const role = String(s.role || "").toLowerCase();
+        return !q || code.includes(q) || name.includes(q) || role.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        body.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">پرسنلی یافت نشد.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = filtered
+        .map((s) => `
+          <tr>
+            <td>${toPersianDigits(s.personnel_code || "")}</td>
+            <td>${s.full_name || ""}</td>
+            <td>${s.role || "-"}</td>
+            <td>
+              <div class="actions-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="startEditStaff('${s.id}')">ویرایش</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteStaff('${s.id}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    window.startEditRecord = function (id) {
+      const rec = recordsList.find((r) => r.id === id);
+      if (!rec) return;
+      const totalMins = Number(rec.total_minutes) || 0;
+      document.getElementById("editingRecordId").value = rec.id;
+      document.getElementById("recordFormTitle").textContent = "ویرایش اضافه‌کاری";
+      document.getElementById("submitRecordBtn").textContent = "ذخیره تغییرات";
+      document.getElementById("cancelEditRecordBtn").classList.remove("hidden");
+
+      const select = document.getElementById("recordStaffSelect");
+      if (rec.staff_id && [...select.options].some((o) => o.value === rec.staff_id)) {
+        select.value = rec.staff_id;
+      }
+
+      document.getElementById("recordDateInput").value = toEnglishDigits(rec.jalali_date || "");
+      document.getElementById("recordHoursInput").value = Math.floor(totalMins / 60);
+      document.getElementById("recordMinutesInput").value = totalMins % 60;
+      document.getElementById("recordDescInput").value = rec.description || "";
+      switchTab("recordTab");
+    };
+
+    window.deleteRecord = async function (id) {
+      if (!confirm("آیا از حذف این سابقه اضافه‌کاری مطمئن هستید؟")) return;
+      const { error } = await sbClient.from("overtime_records").delete().eq("id", id);
+      if (error) {
+        showAlert("globalAlert", "خطا در حذف رکورد: " + error.message, "error");
+        return;
+      }
+      showAlert("globalAlert", "سابقه اضافه‌کاری با موفقیت حذف شد.", "success");
+      await loadAllData();
+    };
+
+    window.startEditStaff = function (id) {
+      const person = staffList.find((s) => s.id === id);
+      if (!person) return;
+      document.getElementById("editingStaffId").value = person.id;
+      document.getElementById("staffFormTitle").textContent = "ویرایش اطلاعات پرسنل";
+      document.getElementById("staffCodeInput").value = person.personnel_code || "";
+      document.getElementById("staffNameInput").value = person.full_name || "";
+      document.getElementById("staffRoleInput").value = person.role || "";
+      document.getElementById("cancelEditStaffBtn").classList.remove("hidden");
+    };
+
+    window.deleteStaff = async function (id) {
+      if (!confirm("آیا از حذف این پرسنل مطمئن هستید؟")) return;
+      const { error } = await sbClient.from("staff").delete().eq("id", id);
+      if (error) {
+        showAlert("globalAlert", "خطا در حذف پرسنل: " + error.message, "error");
+        return;
+      }
+      showAlert("globalAlert", "پرسنل با موفقیت حذف شد.", "success");
+      await loadAllData();
+    };
+
+    function exportMatrixExcel() {
+      if (!window.XLSX) {
+        showAlert("globalAlert", "کتابخانه اکسل (SheetJS) بارگذاری نشده است.", "error");
+        return;
+      }
+
+      const fromDate = toEnglishDigits(document.getElementById("exportDateFrom").value);
+      const toDate = toEnglishDigits(document.getElementById("exportDateTo").value);
+
+      const filteredRecords = recordsList.filter((r) => {
+        const d = toEnglishDigits(r.jalali_date || "");
+        if (!d) return false;
+        if (fromDate && d < fromDate) return false;
+        if (toDate && d > toDate) return false;
+        return true;
+      });
+
+      const datesSet = new Set(filteredRecords.map((r) => toEnglishDigits(r.jalali_date || "")));
+      const sortedDates = [...datesSet].sort();
+
+      const matrixMap = new Map();
+      filteredRecords.forEach((r) => {
+        const info = getStaffInfo(r);
+        const key = `${info.code}__${info.name}`;
+        if (!matrixMap.has(key)) {
+          matrixMap.set(key, {
+            code: info.code,
+            name: info.name,
+            byDate: {},
+            totalMins: 0
+          });
+        }
+        const entry = matrixMap.get(key);
+        const d = toEnglishDigits(r.jalali_date || "");
+        const mins = Number(r.total_minutes) || 0;
+        entry.byDate[d] = (entry.byDate[d] || 0) + mins;
+        entry.totalMins += mins;
+      });
+
+      const matrixRows = [...matrixMap.values()].map((entry) => {
+        const row = {
+          "کد پرسنلی": entry.code,
+          "نام و نام خانوادگی": entry.name
+        };
+        sortedDates.forEach((d) => {
+          row[d] = formatDuration(entry.byDate[d] || 0);
+        });
+        row["جمع کل"] = formatDuration(entry.totalMins);
+        return row;
+      });
+
+      const detailRows = filteredRecords.map((r) => {
+        const info = getStaffInfo(r);
+        return {
+          "کد پرسنلی": info.code,
+          "نام و نام خانوادگی": info.name,
+          "تاریخ شمسی": toEnglishDigits(r.jalali_date || ""),
+          "مدت": formatDuration(r.total_minutes),
+          "دقیقه کل": Number(r.total_minutes) || 0,
+          "توضیحات": r.description || ""
+        };
+      });
+
+      const wb = XLSX.utils.book_new();
+      const wsMatrix = XLSX.utils.json_to_sheet(
+        matrixRows.length ? matrixRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]
+      );
+      const wsDetails = XLSX.utils.json_to_sheet(
+        detailRows.length ? detailRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]
+      );
+
+      XLSX.utils.book_append_sheet(wb, wsMatrix, "جدول ماتریسی اضافه‌کاری");
+      XLSX.utils.book_append_sheet(wb, wsDetails, "ریز ثبت‌ها و توضیحات");
+
+      const fileName = `overtime_matrix_${fromDate || "all"}_${toDate || "all"}.xlsx`.replace(/\//g, "-");
+      XLSX.writeFile(wb, fileName);
+      showAlert("globalAlert", "فایل اکسل با موفقیت ساخته و دانلود شد.", "success");
+    }
+
+    function showAuthenticatedUI(user) {
+      currentUser = user;
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+      document.getElementById("currentUserEmail").textContent = user?.email || "";
+      const today = getTodayJalali();
+      if (today && !document.getElementById("recordDateInput").value) {
+        document.getElementById("recordDateInput").value = today;
+      }
+      loadAllData();
+    }
+
+    function showLoginUI() {
+      currentUser = null;
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("loginSection").classList.remove("hidden");
+    }
+
+    async function init() {
+      updateClockAndDate();
+      setInterval(updateClockAndDate, 1000);
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideAlert("loginAlert");
+        const btn = document.getElementById("loginBtn");
+        btn.disabled = true;
+        btn.textContent = "در حال ورود...";
+
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        btn.textContent = "ورود به پنل";
+
+        if (error) {
+          showAlert("loginAlert", "خطا در ورود: " + error.message, "error");
+          return;
+        }
+        showAuthenticatedUI(data.user);
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await sbClient.auth.signOut();
+        showLoginUI();
+      });
+
+      document.getElementById("staffFilterInput").addEventListener("input", (e) => {
+        populateStaffSelect(e.target.value);
+      });
+
+      document.getElementById("overtimeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("editingRecordId").value;
+        const staffId = document.getElementById("recordStaffSelect").value;
+        const jalaliDate = toEnglishDigits(document.getElementById("recordDateInput").value);
+        const hours = Math.max(0, parseInt(document.getElementById("recordHoursInput").value, 10) || 0);
+        const minutes = Math.max(0, Math.min(59, parseInt(document.getElementById("recordMinutesInput").value, 10) || 0));
+        const totalMinutes = hours * 60 + minutes;
+        const description = document.getElementById("recordDescInput").value.trim();
+
+        const selectedStaff = staffList.find((s) => s.id === staffId);
+        const payload = {
+          staff_id: staffId || null,
+          personnel_code: selectedStaff?.personnel_code || null,
+          staff_name: selectedStaff?.full_name || null,
+          jalali_date: jalaliDate,
+          total_minutes: totalMinutes,
+          description
+        };
+
+        let res;
+        if (editId) {
+          res = await sbClient.from("overtime_records").update(payload).eq("id", editId);
+        } else {
+          res = await sbClient.from("overtime_records").insert([payload]);
+        }
+
+        if (res.error) {
+          showAlert("globalAlert", "خطا در ذخیره اضافه‌کاری: " + res.error.message, "error");
+          return;
+        }
+
+        document.getElementById("editingRecordId").value = "";
+        document.getElementById("recordFormTitle").textContent = "ثبت اضافه‌کاری جدید";
+        document.getElementById("submitRecordBtn").textContent = "ثبت اضافه‌کاری";
+        document.getElementById("cancelEditRecordBtn").classList.add("hidden");
+        document.getElementById("recordHoursInput").value = "0";
+        document.getElementById("recordMinutesInput").value = "0";
+        document.getElementById("recordDescInput").value = "";
+
+        showAlert("globalAlert", "اطلاعات اضافه‌کاری با موفقیت ذخیره شد.", "success");
+        await loadAllData();
+      });
+
+      document.getElementById("cancelEditRecordBtn").addEventListener("click", () => {
+        document.getElementById("editingRecordId").value = "";
+        document.getElementById("recordFormTitle").textContent = "ثبت اضافه‌کاری جدید";
+        document.getElementById("submitRecordBtn").textContent = "ثبت اضافه‌کاری";
+        document.getElementById("cancelEditRecordBtn").classList.add("hidden");
+        document.getElementById("recordHoursInput").value = "0";
+        document.getElementById("recordMinutesInput").value = "0";
+        document.getElementById("recordDescInput").value = "";
+      });
+
+      document.getElementById("staffForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("editingStaffId").value;
+        const personnelCode = toEnglishDigits(document.getElementById("staffCodeInput").value);
+        const fullName = document.getElementById("staffNameInput").value.trim();
+        const role = document.getElementById("staffRoleInput").value.trim();
+
+        const payload = {
+          personnel_code: personnelCode,
+          full_name: fullName,
+          role
+        };
+
+        let res;
+        if (editId) {
+          res = await sbClient.from("staff").update(payload).eq("id", editId);
+        } else {
+          res = await sbClient.from("staff").insert([payload]);
+        }
+
+        if (res.error) {
+          showAlert("globalAlert", "خطا در ذخیره پرسنل: " + res.error.message, "error");
+          return;
+        }
+
+        document.getElementById("editingStaffId").value = "";
+        document.getElementById("staffFormTitle").textContent = "افزودن پرسنل جدید";
+        document.getElementById("cancelEditStaffBtn").classList.add("hidden");
+        document.getElementById("staffForm").reset();
+        showAlert("globalAlert", "اطلاعات پرسنل با موفقیت ذخیره شد.", "success");
+        await loadAllData();
+      });
+
+      document.getElementById("cancelEditStaffBtn").addEventListener("click", () => {
+        document.getElementById("editingStaffId").value = "";
+        document.getElementById("staffFormTitle").textContent = "افزودن پرسنل جدید";
+        document.getElementById("cancelEditStaffBtn").classList.add("hidden");
+        document.getElementById("staffForm").reset();
+      });
+
+      ["searchRecordsInput", "filterDateFrom", "filterDateTo"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderRecordsTable);
+      });
+
+      document.getElementById("searchStaffInput").addEventListener("input", renderStaffTable);
+      document.getElementById("exportExcelBtn").addEventListener("click", exportMatrixExcel);
+
+      if (!sbClient) {
+        showLoginUI();
+        showAlert("loginAlert", "امکان اتصال به سرویس Supabase وجود ندارد.", "error");
+        return;
+      }
+
+      const { data: sessionData } = await sbClient.auth.getSession();
+      if (sessionData?.session?.user) {
+        showAuthenticatedUI(sessionData.session.user);
+      } else {
+        showLoginUI();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
