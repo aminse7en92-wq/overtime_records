@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="مدیریت اضافه‌کاری">
+
+  <title>مدیریت اضافه‌کاری پرسنل</title>
+
+  <!-- Supabase & SheetJS (Excel) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- فونت وزیرمتن -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+  <style>
+    :root {
+      --primary: #1d4ed8; --primary-hover: #1e40af;
+      --success: #059669; --danger: #dc2626; --warning: #d97706;
+      --bg-color: #f8fafc; --card-bg: #ffffff;
+      --text-main: #1e293b; --text-muted: #64748b; --border-color: #e2e8f0;
+    }
+
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background: var(--bg-color); margin: 0;
+      padding: 15px 15px 95px 15px;
+      direction: rtl; color: var(--text-main);
+    }
+
+    .container { max-width: 520px; margin: 0 auto; }
+    h2, h3 { text-align: center; font-weight: 700; margin-bottom: 18px; }
+
+    .dashboard-header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white; padding: 20px; border-radius: 16px; text-align: center;
+      margin-bottom: 18px; box-shadow: 0 4px 15px rgba(29, 78, 216, 0.2);
+    }
+    .dashboard-header h2 { margin: 0; font-size: 1.2rem; color: white; line-height: 1.6; }
+    .dashboard-header p { margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+    .user-welcome-card {
+      background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e3a8a;
+      padding: 10px 14px; border-radius: 12px; margin-bottom: 15px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+
+    input, select, textarea {
+      width: 100%; padding: 12px; border: 1.5px solid var(--border-color);
+      border-radius: 10px; box-sizing: border-box; font-family: inherit;
+      font-size: 16px; background: var(--card-bg); transition: all 0.2s ease; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1); }
+
+    .duration-group { display: flex; gap: 10px; align-items: center; }
+    .duration-box { flex: 1; }
+    .duration-box input { text-align: center; direction: ltr; font-weight: bold; }
+
+    .search-input {
+      background: #f1f5f9 url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%2364748b" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>') no-repeat right 12px center;
+      background-size: 16px;
+      padding-right: 36px; margin-bottom: 12px; border: 1px solid var(--border-color);
+    }
+
+    button {
+      width: 100%; background: var(--primary); color: white; border: none;
+      font-weight: 700; font-size: 1rem; padding: 13px; border-radius: 10px;
+      cursor: pointer; margin-top: 8px; transition: background 0.2s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn-success { background: var(--success); }
+    .btn-small { width: auto; padding: 6px 11px; font-size: 0.78rem; margin-top: 0; border-radius: 8px; }
+    .btn-delete { background: #fee2e2; color: var(--danger); }
+    .btn-delete:hover { background: var(--danger); color: white; }
+    .btn-edit { background: #fef3c7; color: var(--warning); }
+    .btn-edit:hover { background: var(--warning); color: white; }
+    .btn-close { background: #e2e8f0; color: var(--text-main); }
+
+    .hidden { display: none !important; }
+    .status { margin-top: 12px; font-size: 0.9rem; text-align: center; font-weight: bold; }
+
+    .card, .item-card {
+      background: var(--card-bg); border: 1px solid var(--border-color); padding: 15px;
+      border-radius: 12px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .item-card { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; gap: 10px; }
+    .item-info { flex: 1; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 0.78rem;
+      font-weight: bold; background: #dbeafe; color: #1e40af; margin-bottom: 4px;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+    .stat-box { background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; text-align: center; }
+    .stat-box strong { display: block; font-size: 1.2rem; color: var(--primary); margin-top: 4px; }
+
+    /* تقویم شمسی */
+    .calendar-container { background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+    .calendar-header-title { text-align: center; font-weight: bold; font-size: 1.05rem; color: var(--primary); margin-bottom: 10px; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .calendar-day-name { font-size: 0.75rem; font-weight: bold; color: var(--text-muted); padding-bottom: 6px; }
+    .calendar-cell { font-size: 0.85rem; padding: 9px 0; border-radius: 6px; background: #f8fafc; color: var(--text-main); }
+    .calendar-cell.empty { background: transparent; }
+    .calendar-cell.today { background: var(--primary); color: white; font-weight: bold; }
+
+    .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 16px; }
+    .modal-content { background: var(--card-bg); padding: 22px; border-radius: 16px; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+    .tab-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff;
+      border-top: 1px solid var(--border-color);
+      display: flex; justify-content: space-around; padding: 8px 0;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.04); z-index: 1000;
+    }
+    .tab-item { flex: 1; text-align: center; background: none; border: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 600; padding: 4px 0; margin: 0; cursor: pointer; }
+    .tab-item.active { color: var(--primary); }
+    .tab-item span { display: block; font-size: 1.25rem; margin-bottom: 3px; }
+
+    #loginSection { margin-top: 25%; background: var(--
