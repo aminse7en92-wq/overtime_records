@@ -41,7 +41,7 @@
       font-family: 'Vazirmatn', Tahoma, sans-serif;
       background: var(--bg-color);
       margin: 0;
-      padding: 16px 16px calc(48px + var(--safe-bottom)) 16px;
+      padding: 16px 16px calc(96px + var(--safe-bottom)) 16px;
       direction: rtl;
       color: var(--text-main);
       line-height: 1.65;
@@ -78,7 +78,10 @@
     .header-sub { font-size: 0.85rem; color: #cbd5e1; margin-top: 4px; }
 
     .tabs {
-      display: none !important;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
     .tab-btn {
@@ -205,12 +208,62 @@
 
     @media (max-width: 768px) {
       body {
-        padding: 12px 12px calc(32px + var(--safe-bottom)) 12px;
+        padding: 12px 12px calc(104px + var(--safe-bottom)) 12px;
       }
 
       .card {
         padding: 14px;
       }
+
+      .tabs {
+        position: fixed;
+        bottom: calc(10px + var(--safe-bottom));
+        left: 10px;
+        right: 10px;
+        z-index: 999;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 6px;
+        margin: 0;
+        padding: 6px;
+        background: rgba(15, 23, 42, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        flex: 0 0 auto;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 8px 11px;
+        border-radius: 11px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .tab-btn.active {
+        background: var(--primary);
+        color: #ffffff;
+        border-color: var(--primary);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
+      }
+    }
+
+    body.keyboard-open .tabs {
+      display: none !important;
     }
   </style>
 </head>
@@ -1378,6 +1431,21 @@
         document.getElementById(id).addEventListener("input", renderLunchTable);
       });
       document.getElementById("exportLunchExcelBtn").addEventListener("click", exportLunchExcel);
+
+      document.addEventListener("focusin", (e) => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) && window.innerWidth <= 768) {
+          document.body.classList.add("keyboard-open");
+        }
+      });
+
+      document.addEventListener("focusout", () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) {
+            document.body.classList.remove("keyboard-open");
+          }
+        }, 120);
+      });
 
       if (!sbClient) {
         showLoginUI();
