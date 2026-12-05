@@ -321,9 +321,16 @@
             <input id="loginEmail" type="email" required placeholder="example@domain.com" autocomplete="username" />
           </div>
 
-          <div class="form-group" style="margin-bottom: 16px;">
+          <div class="form-group" style="margin-bottom: 14px;">
             <label for="loginPassword">رمز عبور</label>
             <input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password" />
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+            <input id="rememberMeCheckbox" type="checkbox" checked style="width: 18px; height: 18px; margin: 0; cursor: pointer;" />
+            <label for="rememberMeCheckbox" style="margin: 0; cursor: pointer; font-weight: 500; font-size: 0.9rem;">
+              مرا به خاطر بسپار
+            </label>
           </div>
 
           <button id="loginBtn" type="submit" class="btn btn-primary" style="width: 100%;">
@@ -681,9 +688,29 @@
   <script>
     const SUPABASE_URL = "https://rqkbmeslidpzgfhqkzxt.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_fDrY_8PBmdvcBYYUuknzWQ_UYXHn1cF";
+    const REMEMBER_KEY = "overtime_remember_auth_v1";
+
+    function getSavedRememberData() {
+      try {
+        const raw = localStorage.getItem(REMEMBER_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    const initialRememberData = getSavedRememberData();
+    const shouldPersistSession = initialRememberData ? Boolean(initialRememberData.remember) : true;
 
     const sbClient = window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false,
+            storage: shouldPersistSession ? window.localStorage : window.sessionStorage
+          }
+        })
       : null;
 
     let currentUser = null;
@@ -1319,6 +1346,18 @@
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
+      const savedAuth = getSavedRememberData();
+      if (savedAuth) {
+        const rememberBox = document.getElementById("rememberMeCheckbox");
+        if (rememberBox) rememberBox.checked = Boolean(savedAuth.remember);
+        if (savedAuth.remember && savedAuth.email) {
+          document.getElementById("loginEmail").value = savedAuth.email;
+          if (savedAuth.password) {
+            document.getElementById("loginPassword").value = savedAuth.password;
+          }
+        }
+      }
+
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         hideAlert("loginAlert");
@@ -1327,6 +1366,16 @@
         btn.textContent = "در حال ورود...";
         const email = document.getElementById("loginEmail").value.trim();
         const password = document.getElementById("loginPassword").value;
+        const remember = Boolean(document.getElementById("rememberMeCheckbox")?.checked);
+
+        try {
+          if (remember) {
+            localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: true, email, password }));
+          } else {
+            localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: false }));
+          }
+        } catch {}
+
         const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         btn.disabled = false;
         btn.textContent = "ورود به پنل";
@@ -1339,6 +1388,14 @@
 
       document.getElementById("logoutBtn").addEventListener("click", async () => {
         await sbClient.auth.signOut();
+        const saved = getSavedRememberData();
+        if (saved?.remember) {
+          document.getElementById("loginEmail").value = saved.email || "";
+          document.getElementById("loginPassword").value = saved.password || "";
+        } else {
+          document.getElementById("loginEmail").value = "";
+          document.getElementById("loginPassword").value = "";
+        }
         showLoginUI();
       });
 
