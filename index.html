@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
   <title>مدیریت اضافه‌کاری پرسنل</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -72,6 +74,37 @@
       border-radius: var(--radius);
       margin-bottom: 16px;
       box-shadow: var(--shadow);
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 11px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .login-logo-wrap {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .login-logo {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 5px;
     }
 
     .header-title { margin: 0; font-size: 1.25rem; font-weight: 800; }
@@ -272,8 +305,11 @@
     <!-- بخش ورود -->
     <div id="loginSection" class="login-wrapper">
       <div class="card">
-        <h1 style="margin: 0 0 8px 0; font-size: 1.35rem; font-weight: 800;">ورود به سیستم اضافه‌کاری</h1>
-        <p style="margin: 0 0 18px 0; color: var(--text-muted); font-size: 0.9rem;">
+        <div class="login-logo-wrap">
+          <img src="./logo.png" alt="لوگوی سامانه" class="login-logo" />
+        </div>
+        <h1 style="margin: 0 0 8px 0; font-size: 1.35rem; font-weight: 800; text-align: center;">ورود به سیستم اضافه‌کاری</h1>
+        <p style="margin: 0 0 18px 0; color: var(--text-muted); font-size: 0.9rem; text-align: center;">
           با ایمیل و رمز عبور حساب Supabase وارد پنل مدیریت شوید.
         </p>
 
@@ -300,12 +336,15 @@
     <!-- بخش اصلی برنامه -->
     <div id="appSection" class="hidden">
       <div class="header-bar">
-        <div>
-          <h1 class="header-title">سامانه ثبت و گزارش اضافه‌کاری پرسنل</h1>
-          <div class="header-sub">
-            <span id="liveJalaliDate">در حال دریافت تاریخ...</span> |
-            <span id="liveClock">--:--:--</span> |
-            <span id="currentUserEmail"></span>
+        <div class="header-brand">
+          <img src="./logo.png" alt="لوگوی سامانه" class="header-logo" />
+          <div>
+            <h1 class="header-title">سامانه ثبت و گزارش اضافه‌کاری پرسنل</h1>
+            <div class="header-sub">
+              <span id="liveJalaliDate">در حال دریافت تاریخ...</span> |
+              <span id="liveClock">--:--:--</span> |
+              <span id="currentUserEmail"></span>
+            </div>
           </div>
         </div>
         <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">خروج از حساب</button>
