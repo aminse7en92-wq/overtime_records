@@ -654,7 +654,7 @@
       }
 
       const [staffRes, recordsRes] = await Promise.all([
-        sbClient.from("staff").select("*").order("personnel_code", { ascending: true }),
+        sbClient.from("employees").select("*").order("personnel_code", { ascending: true }),
         sbClient.from("overtime_records").select("*").order("created_at", { ascending: false })
       ]);
 
@@ -884,7 +884,7 @@
 
     window.deleteStaff = async function (id) {
       if (!confirm("آیا از حذف این پرسنل مطمئن هستید؟")) return;
-      const { error } = await sbClient.from("staff").delete().eq("id", id);
+      const { error } = await sbClient.from("employees").delete().eq("id", id);
       if (error) {
         showAlert("globalAlert", "خطا در حذف پرسنل: " + error.message, "error");
         return;
@@ -1097,9 +1097,9 @@
 
         let res;
         if (editId) {
-          res = await sbClient.from("staff").update(payload).eq("id", editId);
+          res = await sbClient.from("employees").update(payload).eq("id", editId);
         } else {
-          res = await sbClient.from("staff").insert([payload]);
+          res = await sbClient.from("employees").insert([payload]);
         }
 
         if (res.error) {
