@@ -28,9 +28,7 @@
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       font-family: 'Vazirmatn', Tahoma, sans-serif;
@@ -42,10 +40,7 @@
       line-height: 1.65;
     }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1120px; margin: 0 auto; }
 
     .card {
       background: var(--surface-color);
@@ -56,10 +51,7 @@
       margin-bottom: 16px;
     }
 
-    .login-wrapper {
-      max-width: 420px;
-      margin: 48px auto;
-    }
+    .login-wrapper { max-width: 420px; margin: 48px auto; }
 
     .header-bar {
       display: flex;
@@ -75,24 +67,10 @@
       box-shadow: var(--shadow);
     }
 
-    .header-title {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
+    .header-title { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .header-sub { font-size: 0.85rem; color: #cbd5e1; margin-top: 4px; }
 
-    .header-sub {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 
     .tab-btn {
       background: var(--surface-color);
@@ -128,17 +106,8 @@
       box-shadow: var(--shadow);
     }
 
-    .stat-label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .stat-value {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; color: var(--text-main); }
 
     .form-grid {
       display: grid;
@@ -146,17 +115,8 @@
       gap: 14px;
     }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    label {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.88rem; font-weight: 600; color: var(--text-main); }
 
     input, select, textarea {
       width: 100%;
@@ -190,40 +150,13 @@
       transition: background 0.2s ease, opacity 0.2s ease;
     }
 
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #ffffff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .btn-outline {
-      background: transparent;
-      color: var(--text-main);
-      border: 1px solid #cbd5e1;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-outline { background: transparent; color: var(--text-main); border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
 
     .table-wrap {
       overflow-x: auto;
@@ -232,28 +165,10 @@
       background: var(--surface-color);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    th {
-      background: var(--surface-muted);
-      font-weight: 700;
-      color: #334155;
-    }
-
-    tr:hover td {
-      background: #f8fafc;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th { background: var(--surface-muted); font-weight: 700; color: #334155; }
+    tr:hover td { background: #f8fafc; }
 
     .alert {
       padding: 12px 14px;
@@ -263,34 +178,11 @@
       margin-bottom: 14px;
     }
 
-    .alert-error {
-      background: #fef2f2;
-      color: #991b1b;
-      border: 1px solid #fecaca;
-    }
-
-    .alert-success {
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-    }
-
-    .alert-info {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .hidden { display: none !important; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .badge {
       display: inline-block;
@@ -303,12 +195,8 @@
     }
 
     @media (max-width: 640px) {
-      body {
-        padding: 10px 10px 84px 10px;
-      }
-      .card {
-        padding: 14px;
-      }
+      body { padding: 10px 10px 84px 10px; }
+      .card { padding: 14px; }
     }
   </style>
 </head>
@@ -364,6 +252,7 @@
         <button type="button" class="tab-btn" data-tab="recordsTab">سوابق ثبت‌شده</button>
         <button type="button" class="tab-btn" data-tab="staffTab">مدیریت پرسنل</button>
         <button type="button" class="tab-btn" data-tab="agencyTab">آژانس</button>
+        <button type="button" class="tab-btn" data-tab="lunchTab">کارکرد نهاری</button>
         <button type="button" class="tab-btn" data-tab="exportTab">خروجی اکسل</button>
       </div>
 
@@ -610,6 +499,52 @@
         </div>
       </section>
 
+      <!-- تب کارکرد نهاری -->
+      <section id="lunchTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 style="margin: 0 0 10px 0; font-size: 1.08rem;">گزارش کارکرد نهاری و حضور اضافه‌کاری</h2>
+          <p style="margin: 0 0 16px 0; color: var(--text-muted); font-size: 0.9rem;">
+            بازه تاریخ شمسی را وارد کنید تا لیست اشخاص به ترتیب حروف الفبا همراه با تعداد روزهای اضافه‌کاری و مجموع ساعات حضور نمایش داده شود و خروجی اکسل بگیرید.
+          </p>
+
+          <div class="form-grid" style="max-width: 680px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="lunchDateFrom">از تاریخ شمسی</label>
+              <input id="lunchDateFrom" type="text" placeholder="1405/09/01" />
+            </div>
+            <div class="form-group">
+              <label for="lunchDateTo">تا تاریخ شمسی</label>
+              <input id="lunchDateTo" type="text" placeholder="1405/09/30" />
+            </div>
+            <div class="form-group">
+              <label for="lunchSearchInput">جستجوی نام یا کد پرسنلی</label>
+              <input id="lunchSearchInput" type="text" placeholder="جستجو..." />
+            </div>
+          </div>
+
+          <div class="actions-row" style="margin-bottom: 16px;">
+            <button id="exportLunchExcelBtn" type="button" class="btn btn-success">
+              دانلود اکسل کارکرد نهاری (.xlsx)
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ردیف</th>
+                  <th>نام و نام خانوادگی (الفبایی)</th>
+                  <th>کد پرسنلی</th>
+                  <th>تعداد روز اضافه‌کاری</th>
+                  <th>مجموع ساعت حضور</th>
+                </tr>
+              </thead>
+              <tbody id="lunchTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- تب ۵: خروجی اکسل -->
       <section id="exportTab" class="tab-panel hidden">
         <div class="card">
@@ -693,9 +628,7 @@
       const now = new Date();
       const clockEl = document.getElementById("liveClock");
       const dateEl = document.getElementById("liveJalaliDate");
-      if (clockEl) {
-        clockEl.textContent = now.toLocaleTimeString("fa-IR");
-      }
+      if (clockEl) clockEl.textContent = now.toLocaleTimeString("fa-IR");
       if (dateEl) {
         const todayStr = getTodayJalali();
         dateEl.textContent = todayStr ? `امروز: ${toPersianDigits(todayStr)}` : "";
@@ -758,6 +691,7 @@
       renderRecordsTable();
       renderStaffTable();
       renderAgencyTable();
+      renderLunchTable();
     }
 
     function getStaffInfo(record) {
@@ -809,9 +743,7 @@
         const m = Number(r.total_minutes) || 0;
         totalMins += m;
         const recDate = toEnglishDigits(r.jalali_date || "");
-        if (todayJalali && recDate === todayJalali) {
-          todayMins += m;
-        }
+        if (todayJalali && recDate === todayJalali) todayMins += m;
       });
 
       document.getElementById("statStaffCount").textContent = toPersianDigits(staffList.length);
@@ -826,20 +758,18 @@
         return;
       }
 
-      recentBody.innerHTML = recent
-        .map((r) => {
-          const info = getStaffInfo(r);
-          return `
-            <tr>
-              <td>${toPersianDigits(info.code)}</td>
-              <td>${info.name}</td>
-              <td>${toPersianDigits(r.jalali_date || "")}</td>
-              <td><span class="badge">${toPersianDigits(formatDuration(r.total_minutes))}</span></td>
-              <td>${r.description || "-"}</td>
-            </tr>
-          `;
-        })
-        .join("");
+      recentBody.innerHTML = recent.map((r) => {
+        const info = getStaffInfo(r);
+        return `
+          <tr>
+            <td>${toPersianDigits(info.code)}</td>
+            <td>${info.name}</td>
+            <td>${toPersianDigits(r.jalali_date || "")}</td>
+            <td><span class="badge">${toPersianDigits(formatDuration(r.total_minutes))}</span></td>
+            <td>${r.description || "-"}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderRecordsTable() {
@@ -852,15 +782,12 @@
         const info = getStaffInfo(r);
         const recDate = toEnglishDigits(r.jalali_date || "");
         const desc = String(r.description || "").toLowerCase();
-        const matchesText =
-          !searchQ ||
+        const matchesText = !searchQ ||
           String(info.code).toLowerCase().includes(searchQ) ||
           String(info.name).toLowerCase().includes(searchQ) ||
           desc.includes(searchQ) ||
           recDate.includes(searchQ);
-        const matchesFrom = !fromDate || recDate >= fromDate;
-        const matchesTo = !toDate || recDate <= toDate;
-        return matchesText && matchesFrom && matchesTo;
+        return matchesText && (!fromDate || recDate >= fromDate) && (!toDate || recDate <= toDate);
       });
 
       if (filtered.length === 0) {
@@ -868,26 +795,24 @@
         return;
       }
 
-      body.innerHTML = filtered
-        .map((r) => {
-          const info = getStaffInfo(r);
-          return `
-            <tr>
-              <td>${toPersianDigits(info.code)}</td>
-              <td>${info.name}</td>
-              <td>${toPersianDigits(r.jalali_date || "")}</td>
-              <td><span class="badge">${toPersianDigits(formatDuration(r.total_minutes))}</span></td>
-              <td>${r.description || "-"}</td>
-              <td>
-                <div class="actions-row">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="startEditRecord('${r.id}')">ویرایش</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">حذف</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        })
-        .join("");
+      body.innerHTML = filtered.map((r) => {
+        const info = getStaffInfo(r);
+        return `
+          <tr>
+            <td>${toPersianDigits(info.code)}</td>
+            <td>${info.name}</td>
+            <td>${toPersianDigits(r.jalali_date || "")}</td>
+            <td><span class="badge">${toPersianDigits(formatDuration(r.total_minutes))}</span></td>
+            <td>${r.description || "-"}</td>
+            <td>
+              <div class="actions-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="startEditRecord('${r.id}')">ویرایش</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderStaffTable() {
@@ -906,21 +831,19 @@
         return;
       }
 
-      body.innerHTML = filtered
-        .map((s) => `
-          <tr>
-            <td>${toPersianDigits(s.personnel_code || "")}</td>
-            <td>${s.full_name || ""}</td>
-            <td>${s.role || "-"}</td>
-            <td>
-              <div class="actions-row">
-                <button type="button" class="btn btn-outline btn-sm" onclick="startEditStaff('${s.id}')">ویرایش</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteStaff('${s.id}')">حذف</button>
-              </div>
-            </td>
-          </tr>
-        `)
-        .join("");
+      body.innerHTML = filtered.map((s) => `
+        <tr>
+          <td>${toPersianDigits(s.personnel_code || "")}</td>
+          <td>${s.full_name || ""}</td>
+          <td>${s.role || "-"}</td>
+          <td>
+            <div class="actions-row">
+              <button type="button" class="btn btn-outline btn-sm" onclick="startEditStaff('${s.id}')">ویرایش</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteStaff('${s.id}')">حذف</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
     }
 
     function updateAgencyFormStatusBtn(isPaid) {
@@ -951,53 +874,42 @@
         return !q || driver.includes(q) || dest.includes(q) || date.includes(q);
       });
 
-      filtered.forEach((item) => {
-        totalFare += Number(item.fare) || 0;
-      });
-
-      if (totalEl) {
-        totalEl.textContent = formatNumber(totalFare);
-      }
+      filtered.forEach((item) => { totalFare += Number(item.fare) || 0; });
+      if (totalEl) totalEl.textContent = formatNumber(totalFare);
 
       if (filtered.length === 0) {
         body.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">موردی در بخش آژانس ثبت نشده است.</td></tr>`;
         return;
       }
 
-      body.innerHTML = filtered
-        .map((item) => {
-          const isPaid = Boolean(item.is_paid);
-          const btnClass = isPaid ? "btn-success" : "btn-danger";
-          const btnText = isPaid ? "پرداخت شد" : "پرداخت نشده";
-          return `
-            <tr>
-              <td>${item.driver_name || "-"}</td>
-              <td>${item.destination || "-"}</td>
-              <td>${formatNumber(item.fare)}</td>
-              <td>${toPersianDigits(item.jalali_date || "-")}</td>
-              <td>
-                <button type="button" class="btn ${btnClass} btn-sm" onclick="toggleAgencyPaid('${item.id}', ${!isPaid})">
-                  ${btnText}
-                </button>
-              </td>
-              <td>
-                <div class="actions-row">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="startEditAgency('${item.id}')">ویرایش</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteAgency('${item.id}')">حذف</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        })
-        .join("");
+      body.innerHTML = filtered.map((item) => {
+        const isPaid = Boolean(item.is_paid);
+        const btnClass = isPaid ? "btn-success" : "btn-danger";
+        const btnText = isPaid ? "پرداخت شد" : "پرداخت نشده";
+        return `
+          <tr>
+            <td>${item.driver_name || "-"}</td>
+            <td>${item.destination || "-"}</td>
+            <td>${formatNumber(item.fare)}</td>
+            <td>${toPersianDigits(item.jalali_date || "-")}</td>
+            <td>
+              <button type="button" class="btn ${btnClass} btn-sm" onclick="toggleAgencyPaid('${item.id}', ${!isPaid})">
+                ${btnText}
+              </button>
+            </td>
+            <td>
+              <div class="actions-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="startEditAgency('${item.id}')">ویرایش</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteAgency('${item.id}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     window.toggleAgencyPaid = async function (id, nextPaidState) {
-      const { error } = await sbClient
-        .from("agency_records")
-        .update({ is_paid: nextPaidState })
-        .eq("id", id);
-
+      const { error } = await sbClient.from("agency_records").update({ is_paid: nextPaidState }).eq("id", id);
       if (error) {
         showAlert("globalAlert", "خطا در تغییر وضعیت پرداخت: " + error.message, "error");
         return;
@@ -1012,7 +924,6 @@
       document.getElementById("agencyFormTitle").textContent = "ویرایش مورد آژانس";
       document.getElementById("submitAgencyBtn").textContent = "ذخیره تغییرات";
       document.getElementById("cancelEditAgencyBtn").classList.remove("hidden");
-
       document.getElementById("agencyDriverInput").value = item.driver_name || "";
       document.getElementById("agencyDestInput").value = item.destination || "";
       document.getElementById("agencyFareInput").value = item.fare ?? "";
@@ -1039,12 +950,8 @@
       document.getElementById("recordFormTitle").textContent = "ویرایش اضافه‌کاری";
       document.getElementById("submitRecordBtn").textContent = "ذخیره تغییرات";
       document.getElementById("cancelEditRecordBtn").classList.remove("hidden");
-
       const select = document.getElementById("recordStaffSelect");
-      if (rec.staff_id && [...select.options].some((o) => o.value === rec.staff_id)) {
-        select.value = rec.staff_id;
-      }
-
+      if (rec.staff_id && [...select.options].some((o) => o.value === rec.staff_id)) select.value = rec.staff_id;
       document.getElementById("recordDateInput").value = toEnglishDigits(rec.jalali_date || "");
       document.getElementById("recordHoursInput").value = Math.floor(totalMins / 60);
       document.getElementById("recordMinutesInput").value = totalMins % 60;
@@ -1085,6 +992,98 @@
       await loadAllData();
     };
 
+    function getLunchSummaryRows() {
+      const fromDate = toEnglishDigits(document.getElementById("lunchDateFrom")?.value || "");
+      const toDate = toEnglishDigits(document.getElementById("lunchDateTo")?.value || "");
+      const q = toEnglishDigits(document.getElementById("lunchSearchInput")?.value || "").toLowerCase();
+
+      const filteredRecords = recordsList.filter((r) => {
+        const d = toEnglishDigits(r.jalali_date || "");
+        if (!d) return false;
+        if (fromDate && d < fromDate) return false;
+        if (toDate && d > toDate) return false;
+        return true;
+      });
+
+      const personMap = new Map();
+      filteredRecords.forEach((r) => {
+        const info = getStaffInfo(r);
+        const key = `${info.name}__${info.code}`;
+        if (!personMap.has(key)) {
+          personMap.set(key, {
+            name: info.name,
+            code: info.code,
+            daysSet: new Set(),
+            totalMins: 0
+          });
+        }
+        const entry = personMap.get(key);
+        const d = toEnglishDigits(r.jalali_date || "");
+        const mins = Number(r.total_minutes) || 0;
+        if (d) entry.daysSet.add(d);
+        entry.totalMins += mins;
+      });
+
+      const rows = [...personMap.values()]
+        .filter((item) => {
+          if (!q) return true;
+          return (
+            String(item.name || "").toLowerCase().includes(q) ||
+            String(item.code || "").toLowerCase().includes(q)
+          );
+        })
+        .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fa"));
+
+      return { rows, fromDate, toDate };
+    }
+
+    function renderLunchTable() {
+      const body = document.getElementById("lunchTableBody");
+      if (!body) return;
+
+      const { rows } = getLunchSummaryRows();
+      if (rows.length === 0) {
+        body.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">در بازه انتخابی رکوردی یافت نشد.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map((item, idx) => `
+        <tr>
+          <td>${toPersianDigits(idx + 1)}</td>
+          <td>${item.name}</td>
+          <td>${toPersianDigits(item.code)}</td>
+          <td><span class="badge">${toPersianDigits(item.daysSet.size)} روز</span></td>
+          <td><span class="badge">${toPersianDigits(formatDuration(item.totalMins))}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function exportLunchExcel() {
+      if (!window.XLSX) {
+        showAlert("globalAlert", "کتابخانه اکسل (SheetJS) بارگذاری نشده است.", "error");
+        return;
+      }
+
+      const { rows, fromDate, toDate } = getLunchSummaryRows();
+      const excelRows = rows.map((item, idx) => ({
+        "ردیف": idx + 1,
+        "نام و نام خانوادگی": item.name,
+        "کد پرسنلی": item.code,
+        "تعداد روز اضافه‌کاری": item.daysSet.size,
+        "مجموع ساعت حضور": formatDuration(item.totalMins)
+      }));
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(
+        excelRows.length ? excelRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]
+      );
+      XLSX.utils.book_append_sheet(wb, ws, "کارکرد نهاری");
+
+      const fileName = `karkard_nahari_${fromDate || "all"}_${toDate || "all"}.xlsx`.replace(/\//g, "-");
+      XLSX.writeFile(wb, fileName);
+      showAlert("globalAlert", "فایل اکسل کارکرد نهاری با موفقیت دانلود شد.", "success");
+    }
+
     function exportMatrixExcel() {
       if (!window.XLSX) {
         showAlert("globalAlert", "کتابخانه اکسل (SheetJS) بارگذاری نشده است.", "error");
@@ -1110,12 +1109,7 @@
         const info = getStaffInfo(r);
         const key = `${info.code}__${info.name}`;
         if (!matrixMap.has(key)) {
-          matrixMap.set(key, {
-            code: info.code,
-            name: info.name,
-            byDate: {},
-            totalMins: 0
-          });
+          matrixMap.set(key, { code: info.code, name: info.name, byDate: {}, totalMins: 0 });
         }
         const entry = matrixMap.get(key);
         const d = toEnglishDigits(r.jalali_date || "");
@@ -1125,13 +1119,8 @@
       });
 
       const matrixRows = [...matrixMap.values()].map((entry) => {
-        const row = {
-          "کد پرسنلی": entry.code,
-          "نام و نام خانوادگی": entry.name
-        };
-        sortedDates.forEach((d) => {
-          row[d] = formatDuration(entry.byDate[d] || 0);
-        });
+        const row = { "کد پرسنلی": entry.code, "نام و نام خانوادگی": entry.name };
+        sortedDates.forEach((d) => { row[d] = formatDuration(entry.byDate[d] || 0); });
         row["جمع کل"] = formatDuration(entry.totalMins);
         return row;
       });
@@ -1149,15 +1138,8 @@
       });
 
       const wb = XLSX.utils.book_new();
-      const wsMatrix = XLSX.utils.json_to_sheet(
-        matrixRows.length ? matrixRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]
-      );
-      const wsDetails = XLSX.utils.json_to_sheet(
-        detailRows.length ? detailRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]
-      );
-
-      XLSX.utils.book_append_sheet(wb, wsMatrix, "جدول ماتریسی اضافه‌کاری");
-      XLSX.utils.book_append_sheet(wb, wsDetails, "ریز ثبت‌ها و توضیحات");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(matrixRows.length ? matrixRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]), "جدول ماتریسی اضافه‌کاری");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows.length ? detailRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]), "ریز ثبت‌ها و توضیحات");
 
       const fileName = `overtime_matrix_${fromDate || "all"}_${toDate || "all"}.xlsx`.replace(/\//g, "-");
       XLSX.writeFile(wb, fileName);
@@ -1170,12 +1152,8 @@
       document.getElementById("appSection").classList.remove("hidden");
       document.getElementById("currentUserEmail").textContent = user?.email || "";
       const today = getTodayJalali();
-      if (today && !document.getElementById("recordDateInput").value) {
-        document.getElementById("recordDateInput").value = today;
-      }
-      if (today && !document.getElementById("agencyDateInput").value) {
-        document.getElementById("agencyDateInput").value = today;
-      }
+      if (today && !document.getElementById("recordDateInput").value) document.getElementById("recordDateInput").value = today;
+      if (today && !document.getElementById("agencyDateInput").value) document.getElementById("agencyDateInput").value = today;
       loadAllData();
     }
 
@@ -1199,14 +1177,11 @@
         const btn = document.getElementById("loginBtn");
         btn.disabled = true;
         btn.textContent = "در حال ورود...";
-
         const email = document.getElementById("loginEmail").value.trim();
         const password = document.getElementById("loginPassword").value;
-
         const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         btn.disabled = false;
         btn.textContent = "ورود به پنل";
-
         if (error) {
           showAlert("loginAlert", "خطا در ورود: " + error.message, "error");
           return;
@@ -1232,7 +1207,6 @@
         const minutes = Math.max(0, Math.min(59, parseInt(document.getElementById("recordMinutesInput").value, 10) || 0));
         const totalMinutes = hours * 60 + minutes;
         const description = document.getElementById("recordDescInput").value.trim();
-
         const selectedStaff = staffList.find((s) => s.id === staffId);
         const payload = {
           staff_id: staffId || null,
@@ -1242,19 +1216,13 @@
           total_minutes: totalMinutes,
           description
         };
-
-        let res;
-        if (editId) {
-          res = await sbClient.from("overtime_records").update(payload).eq("id", editId);
-        } else {
-          res = await sbClient.from("overtime_records").insert([payload]);
-        }
-
+        const res = editId
+          ? await sbClient.from("overtime_records").update(payload).eq("id", editId)
+          : await sbClient.from("overtime_records").insert([payload]);
         if (res.error) {
           showAlert("globalAlert", "خطا در ذخیره اضافه‌کاری: " + res.error.message, "error");
           return;
         }
-
         document.getElementById("editingRecordId").value = "";
         document.getElementById("recordFormTitle").textContent = "ثبت اضافه‌کاری جدید";
         document.getElementById("submitRecordBtn").textContent = "ثبت اضافه‌کاری";
@@ -1262,7 +1230,6 @@
         document.getElementById("recordHoursInput").value = "0";
         document.getElementById("recordMinutesInput").value = "0";
         document.getElementById("recordDescInput").value = "";
-
         showAlert("globalAlert", "اطلاعات اضافه‌کاری با موفقیت ذخیره شد.", "success");
         await loadAllData();
       });
@@ -1283,25 +1250,14 @@
         const personnelCode = toEnglishDigits(document.getElementById("staffCodeInput").value);
         const fullName = document.getElementById("staffNameInput").value.trim();
         const role = document.getElementById("staffRoleInput").value.trim();
-
-        const payload = {
-          personnel_code: personnelCode,
-          full_name: fullName,
-          role
-        };
-
-        let res;
-        if (editId) {
-          res = await sbClient.from("employees").update(payload).eq("id", editId);
-        } else {
-          res = await sbClient.from("employees").insert([payload]);
-        }
-
+        const payload = { personnel_code: personnelCode, full_name: fullName, role };
+        const res = editId
+          ? await sbClient.from("employees").update(payload).eq("id", editId)
+          : await sbClient.from("employees").insert([payload]);
         if (res.error) {
           showAlert("globalAlert", "خطا در ذخیره پرسنل: " + res.error.message, "error");
           return;
         }
-
         document.getElementById("editingStaffId").value = "";
         document.getElementById("staffFormTitle").textContent = "افزودن پرسنل جدید";
         document.getElementById("cancelEditStaffBtn").classList.add("hidden");
@@ -1337,27 +1293,14 @@
         const fare = Number(toEnglishDigits(document.getElementById("agencyFareInput").value)) || 0;
         const jalaliDate = toEnglishDigits(document.getElementById("agencyDateInput").value);
         const isPaid = document.getElementById("agencyStatusToggleBtn").dataset.paid === "true";
-
-        const payload = {
-          driver_name: driverName,
-          destination,
-          fare,
-          jalali_date: jalaliDate,
-          is_paid: isPaid
-        };
-
-        let res;
-        if (editId) {
-          res = await sbClient.from("agency_records").update(payload).eq("id", editId);
-        } else {
-          res = await sbClient.from("agency_records").insert([payload]);
-        }
-
+        const payload = { driver_name: driverName, destination, fare, jalali_date: jalaliDate, is_paid: isPaid };
+        const res = editId
+          ? await sbClient.from("agency_records").update(payload).eq("id", editId)
+          : await sbClient.from("agency_records").insert([payload]);
         if (res.error) {
           showAlert("globalAlert", "خطا در ذخیره اطلاعات آژانس (ابتدا جدول agency_records را در Supabase بسازید): " + res.error.message, "error");
           return;
         }
-
         document.getElementById("editingAgencyId").value = "";
         document.getElementById("agencyFormTitle").textContent = "ثبت کرایه آژانس";
         document.getElementById("submitAgencyBtn").textContent = "ثبت مورد آژانس";
@@ -1366,7 +1309,6 @@
         document.getElementById("agencyDestInput").value = "";
         document.getElementById("agencyFareInput").value = "";
         updateAgencyFormStatusBtn(false);
-
         showAlert("globalAlert", "اطلاعات آژانس با موفقیت ذخیره شد.", "success");
         await loadAllData();
       });
@@ -1383,6 +1325,11 @@
       });
 
       document.getElementById("searchAgencyInput").addEventListener("input", renderAgencyTable);
+
+      ["lunchDateFrom", "lunchDateTo", "lunchSearchInput"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderLunchTable);
+      });
+      document.getElementById("exportLunchExcelBtn").addEventListener("click", exportLunchExcel);
 
       if (!sbClient) {
         showLoginUI();
