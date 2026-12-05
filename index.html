@@ -363,6 +363,7 @@
         <button type="button" class="tab-btn" data-tab="recordTab">ثبت ساعت</button>
         <button type="button" class="tab-btn" data-tab="recordsTab">سوابق ثبت‌شده</button>
         <button type="button" class="tab-btn" data-tab="staffTab">مدیریت پرسنل</button>
+        <button type="button" class="tab-btn" data-tab="agencyTab">آژانس</button>
         <button type="button" class="tab-btn" data-tab="exportTab">خروجی اکسل</button>
       </div>
 
@@ -538,6 +539,77 @@
         </div>
       </section>
 
+      <!-- تب آژانس -->
+      <section id="agencyTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 id="agencyFormTitle" style="margin: 0 0 14px 0; font-size: 1.08rem;">ثبت کرایه آژانس</h2>
+          <form id="agencyForm">
+            <input type="hidden" id="editingAgencyId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="agencyDriverInput">نام راننده *</label>
+                <input id="agencyDriverInput" type="text" required placeholder="نام و نام خانوادگی راننده" />
+              </div>
+
+              <div class="form-group">
+                <label for="agencyDestInput">مقصد *</label>
+                <input id="agencyDestInput" type="text" required placeholder="مقصد جابجایی..." />
+              </div>
+
+              <div class="form-group">
+                <label for="agencyFareInput">بهای پرداختی *</label>
+                <input id="agencyFareInput" type="number" min="0" step="any" required placeholder="مثلاً 250000" />
+              </div>
+
+              <div class="form-group">
+                <label for="agencyDateInput">تاریخ شمسی</label>
+                <input id="agencyDateInput" type="text" placeholder="1405/09/14" />
+              </div>
+
+              <div class="form-group">
+                <label>وضعیت پرداخت</label>
+                <button id="agencyStatusToggleBtn" type="button" class="btn btn-danger" style="width: 100%;" data-paid="false">
+                  پرداخت نشده
+                </button>
+              </div>
+            </div>
+
+            <div class="actions-row" style="margin-top: 16px;">
+              <button id="submitAgencyBtn" type="submit" class="btn btn-primary">ثبت مورد آژانس</button>
+              <button id="cancelEditAgencyBtn" type="button" class="btn btn-outline hidden">انصراف از ویرایش</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="actions-row" style="justify-content: space-between; margin-bottom: 12px;">
+            <div class="form-group" style="max-width: 340px; flex: 1;">
+              <label for="searchAgencyInput">جستجو در نام راننده یا مقصد</label>
+              <input id="searchAgencyInput" type="text" placeholder="نام راننده یا مقصد..." />
+            </div>
+            <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-main);">
+              جمع کل بهای ثبت‌شده: <span id="agencyTotalFare">0</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>نام راننده</th>
+                  <th>مقصد</th>
+                  <th>بهای پرداختی</th>
+                  <th>تاریخ</th>
+                  <th>وضعیت پرداخت (کلیک برای تغییر)</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="agencyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- تب ۵: خروجی اکسل -->
       <section id="exportTab" class="tab-panel hidden">
         <div class="card">
@@ -576,6 +648,7 @@
     let currentUser = null;
     let staffList = [];
     let recordsList = [];
+    let agencyList = [];
 
     function toPersianDigits(str) {
       return String(str).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
@@ -586,6 +659,11 @@
         .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
         .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
         .trim();
+    }
+
+    function formatNumber(num) {
+      const n = Number(num) || 0;
+      return toPersianDigits(n.toLocaleString("en-US"));
     }
 
     function formatDuration(totalMinutes) {
@@ -653,9 +731,10 @@
         return;
       }
 
-      const [staffRes, recordsRes] = await Promise.all([
+      const [staffRes, recordsRes, agencyRes] = await Promise.all([
         sbClient.from("employees").select("*").order("personnel_code", { ascending: true }),
-        sbClient.from("overtime_records").select("*").order("created_at", { ascending: false })
+        sbClient.from("overtime_records").select("*").order("created_at", { ascending: false }),
+        sbClient.from("agency_records").select("*").order("created_at", { ascending: false })
       ]);
 
       if (staffRes.error) {
@@ -670,10 +749,15 @@
         recordsList = recordsRes.data || [];
       }
 
+      if (agencyRes && !agencyRes.error) {
+        agencyList = agencyRes.data || [];
+      }
+
       populateStaffSelect();
       renderDashboard();
       renderRecordsTable();
       renderStaffTable();
+      renderAgencyTable();
     }
 
     function getStaffInfo(record) {
@@ -839,6 +923,114 @@
         .join("");
     }
 
+    function updateAgencyFormStatusBtn(isPaid) {
+      const btn = document.getElementById("agencyStatusToggleBtn");
+      if (!btn) return;
+      btn.dataset.paid = isPaid ? "true" : "false";
+      if (isPaid) {
+        btn.className = "btn btn-success";
+        btn.textContent = "پرداخت شد";
+      } else {
+        btn.className = "btn btn-danger";
+        btn.textContent = "پرداخت نشده";
+      }
+    }
+
+    function renderAgencyTable() {
+      const body = document.getElementById("agencyTableBody");
+      const totalEl = document.getElementById("agencyTotalFare");
+      if (!body) return;
+
+      const q = toEnglishDigits(document.getElementById("searchAgencyInput")?.value || "").toLowerCase();
+      let totalFare = 0;
+
+      const filtered = agencyList.filter((item) => {
+        const driver = String(item.driver_name || "").toLowerCase();
+        const dest = String(item.destination || "").toLowerCase();
+        const date = toEnglishDigits(item.jalali_date || "");
+        return !q || driver.includes(q) || dest.includes(q) || date.includes(q);
+      });
+
+      filtered.forEach((item) => {
+        totalFare += Number(item.fare) || 0;
+      });
+
+      if (totalEl) {
+        totalEl.textContent = formatNumber(totalFare);
+      }
+
+      if (filtered.length === 0) {
+        body.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">موردی در بخش آژانس ثبت نشده است.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = filtered
+        .map((item) => {
+          const isPaid = Boolean(item.is_paid);
+          const btnClass = isPaid ? "btn-success" : "btn-danger";
+          const btnText = isPaid ? "پرداخت شد" : "پرداخت نشده";
+          return `
+            <tr>
+              <td>${item.driver_name || "-"}</td>
+              <td>${item.destination || "-"}</td>
+              <td>${formatNumber(item.fare)}</td>
+              <td>${toPersianDigits(item.jalali_date || "-")}</td>
+              <td>
+                <button type="button" class="btn ${btnClass} btn-sm" onclick="toggleAgencyPaid('${item.id}', ${!isPaid})">
+                  ${btnText}
+                </button>
+              </td>
+              <td>
+                <div class="actions-row">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="startEditAgency('${item.id}')">ویرایش</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteAgency('${item.id}')">حذف</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    window.toggleAgencyPaid = async function (id, nextPaidState) {
+      const { error } = await sbClient
+        .from("agency_records")
+        .update({ is_paid: nextPaidState })
+        .eq("id", id);
+
+      if (error) {
+        showAlert("globalAlert", "خطا در تغییر وضعیت پرداخت: " + error.message, "error");
+        return;
+      }
+      await loadAllData();
+    };
+
+    window.startEditAgency = function (id) {
+      const item = agencyList.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("editingAgencyId").value = item.id;
+      document.getElementById("agencyFormTitle").textContent = "ویرایش مورد آژانس";
+      document.getElementById("submitAgencyBtn").textContent = "ذخیره تغییرات";
+      document.getElementById("cancelEditAgencyBtn").classList.remove("hidden");
+
+      document.getElementById("agencyDriverInput").value = item.driver_name || "";
+      document.getElementById("agencyDestInput").value = item.destination || "";
+      document.getElementById("agencyFareInput").value = item.fare ?? "";
+      document.getElementById("agencyDateInput").value = toEnglishDigits(item.jalali_date || "");
+      updateAgencyFormStatusBtn(Boolean(item.is_paid));
+    };
+
+    window.deleteAgency = async function (id) {
+      if (!confirm("آیا از حذف این مورد آژانس مطمئن هستید؟")) return;
+      const { error } = await sbClient.from("agency_records").delete().eq("id", id);
+      if (error) {
+        showAlert("globalAlert", "خطا در حذف مورد آژانس: " + error.message, "error");
+        return;
+      }
+      showAlert("globalAlert", "مورد آژانس با موفقیت حذف شد.", "success");
+      await loadAllData();
+    };
+
     window.startEditRecord = function (id) {
       const rec = recordsList.find((r) => r.id === id);
       if (!rec) return;
@@ -980,6 +1172,9 @@
       const today = getTodayJalali();
       if (today && !document.getElementById("recordDateInput").value) {
         document.getElementById("recordDateInput").value = today;
+      }
+      if (today && !document.getElementById("agencyDateInput").value) {
+        document.getElementById("agencyDateInput").value = today;
       }
       loadAllData();
     }
@@ -1128,6 +1323,66 @@
 
       document.getElementById("searchStaffInput").addEventListener("input", renderStaffTable);
       document.getElementById("exportExcelBtn").addEventListener("click", exportMatrixExcel);
+
+      document.getElementById("agencyStatusToggleBtn").addEventListener("click", (e) => {
+        const currentPaid = e.currentTarget.dataset.paid === "true";
+        updateAgencyFormStatusBtn(!currentPaid);
+      });
+
+      document.getElementById("agencyForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("editingAgencyId").value;
+        const driverName = document.getElementById("agencyDriverInput").value.trim();
+        const destination = document.getElementById("agencyDestInput").value.trim();
+        const fare = Number(toEnglishDigits(document.getElementById("agencyFareInput").value)) || 0;
+        const jalaliDate = toEnglishDigits(document.getElementById("agencyDateInput").value);
+        const isPaid = document.getElementById("agencyStatusToggleBtn").dataset.paid === "true";
+
+        const payload = {
+          driver_name: driverName,
+          destination,
+          fare,
+          jalali_date: jalaliDate,
+          is_paid: isPaid
+        };
+
+        let res;
+        if (editId) {
+          res = await sbClient.from("agency_records").update(payload).eq("id", editId);
+        } else {
+          res = await sbClient.from("agency_records").insert([payload]);
+        }
+
+        if (res.error) {
+          showAlert("globalAlert", "خطا در ذخیره اطلاعات آژانس (ابتدا جدول agency_records را در Supabase بسازید): " + res.error.message, "error");
+          return;
+        }
+
+        document.getElementById("editingAgencyId").value = "";
+        document.getElementById("agencyFormTitle").textContent = "ثبت کرایه آژانس";
+        document.getElementById("submitAgencyBtn").textContent = "ثبت مورد آژانس";
+        document.getElementById("cancelEditAgencyBtn").classList.add("hidden");
+        document.getElementById("agencyDriverInput").value = "";
+        document.getElementById("agencyDestInput").value = "";
+        document.getElementById("agencyFareInput").value = "";
+        updateAgencyFormStatusBtn(false);
+
+        showAlert("globalAlert", "اطلاعات آژانس با موفقیت ذخیره شد.", "success");
+        await loadAllData();
+      });
+
+      document.getElementById("cancelEditAgencyBtn").addEventListener("click", () => {
+        document.getElementById("editingAgencyId").value = "";
+        document.getElementById("agencyFormTitle").textContent = "ثبت کرایه آژانس";
+        document.getElementById("submitAgencyBtn").textContent = "ثبت مورد آژانس";
+        document.getElementById("cancelEditAgencyBtn").classList.add("hidden");
+        document.getElementById("agencyDriverInput").value = "";
+        document.getElementById("agencyDestInput").value = "";
+        document.getElementById("agencyFareInput").value = "";
+        updateAgencyFormStatusBtn(false);
+      });
+
+      document.getElementById("searchAgencyInput").addEventListener("input", renderAgencyTable);
 
       if (!sbClient) {
         showLoginUI();
