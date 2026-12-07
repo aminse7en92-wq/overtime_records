@@ -735,7 +735,7 @@
         .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
         .replace(/ي/g, "ی")
         .replace(/ك/g, "ک")
-        .replace(/\u200c/g, " ")
+        .replace(/‌/g, " ")
         .replace(/\s+/g, " ")
         .trim();
     }
@@ -968,6 +968,10 @@
       }).join("");
     }
 
+    function escapeJsArg(val) {
+      return String(val == null ? "" : val).replace(/\/g, "\\").replace(/'/g, "\'");
+    }
+
     function renderRecordsTable() {
       const body = document.getElementById("recordsTableBody");
       const searchEl = document.getElementById("searchRecordsInput");
@@ -999,6 +1003,7 @@
 
       body.innerHTML = filtered.map(function (r) {
         const info = getStaffInfo(r);
+        const safeId = escapeJsArg(r.id);
         return "<tr>" +
           "<td>" + toPersianDigits(info.code) + "</td>" +
           "<td>" + info.name + "</td>" +
@@ -1006,8 +1011,8 @@
           '<td><span class="badge">' + toPersianDigits(formatDuration(r.total_minutes)) + "</span></td>" +
           "<td>" + (r.description || "-") + "</td>" +
           '<td><div class="actions-row">' +
-            '<button type="button" class="btn btn-outline btn-sm" onclick="startEditRecord('' + r.id + '')">ویرایش</button>' +
-            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('' + r.id + '')">حذف</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="startEditRecord('' + safeId + '')">ویرایش</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('' + safeId + '')">حذف</button>' +
           "</div></td>" +
           "</tr>";
       }).join("");
@@ -1031,13 +1036,14 @@
       }
 
       body.innerHTML = filtered.map(function (s) {
+        const safeId = escapeJsArg(s.id);
         return "<tr>" +
           "<td>" + toPersianDigits(s.personnel_code || "") + "</td>" +
           "<td>" + (s.full_name || "") + "</td>" +
           "<td>" + (s.role || "-") + "</td>" +
           '<td><div class="actions-row">' +
-            '<button type="button" class="btn btn-outline btn-sm" onclick="startEditStaff('' + s.id + '')">ویرایش</button>' +
-            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteStaff('' + s.id + '')">حذف</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="startEditStaff('' + safeId + '')">ویرایش</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteStaff('' + safeId + '')">حذف</button>' +
           "</div></td>" +
           "</tr>";
       }).join("");
@@ -1084,15 +1090,16 @@
         const isPaid = Boolean(item.is_paid);
         const btnClass = isPaid ? "btn-success" : "btn-danger";
         const btnText = isPaid ? "پرداخت شد" : "پرداخت نشده";
+        const safeId = escapeJsArg(item.id);
         return "<tr>" +
           "<td>" + (item.driver_name || "-") + "</td>" +
           "<td>" + (item.destination || "-") + "</td>" +
           "<td>" + formatNumber(item.fare) + "</td>" +
           "<td>" + toPersianDigits(item.jalali_date || "-") + "</td>" +
-          '<td><button type="button" class="btn ' + btnClass + ' btn-sm" onclick="toggleAgencyPaid('' + item.id + '', ' + (!isPaid) + ')">' + btnText + "</button></td>" +
+          '<td><button type="button" class="btn ' + btnClass + ' btn-sm" onclick="toggleAgencyPaid('' + safeId + '', ' + (!isPaid) + ')">' + btnText + "</button></td>" +
           '<td><div class="actions-row">' +
-            '<button type="button" class="btn btn-outline btn-sm" onclick="startEditAgency('' + item.id + '')">ویرایش</button>' +
-            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteAgency('' + item.id + '')">حذف</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="startEditAgency('' + safeId + '')">ویرایش</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteAgency('' + safeId + '')">حذف</button>' +
           "</div></td>" +
           "</tr>";
       }).join("");
