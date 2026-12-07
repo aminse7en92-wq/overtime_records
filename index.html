@@ -265,4 +265,1375 @@
         -webkit-backdrop-filter: blur(12px);
         border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 16px;
-        box-shadow: 0 10
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        flex: 0 0 auto;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 8px 11px;
+        border-radius: 11px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .tab-btn.active {
+        background: var(--primary);
+        color: #ffffff;
+        border-color: var(--primary);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
+      }
+    }
+
+    body.keyboard-open .tabs {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- بخش ورود -->
+    <div id="loginSection" class="login-wrapper">
+      <div class="card">
+        <div class="login-logo-wrap">
+          <img src="./logo.png" alt="لوگوی سامانه" class="login-logo" onerror="this.style.display='none'" />
+        </div>
+        <h1 style="margin: 0 0 8px 0; font-size: 1.35rem; font-weight: 800; text-align: center;">ورود به سیستم اضافه‌کاری</h1>
+        <p style="margin: 0 0 18px 0; color: var(--text-muted); font-size: 0.9rem; text-align: center;">
+          با ایمیل و رمز عبور حساب Supabase وارد پنل مدیریت شوید.
+        </p>
+
+        <div id="loginAlert" class="alert alert-error hidden"></div>
+
+        <form id="loginForm">
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label for="loginEmail">ایمیل</label>
+            <input id="loginEmail" type="email" required placeholder="example@domain.com" autocomplete="username" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label for="loginPassword">رمز عبور</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password" />
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+            <input id="rememberMeCheckbox" type="checkbox" checked style="width: 18px; height: 18px; margin: 0; cursor: pointer;" />
+            <label for="rememberMeCheckbox" style="margin: 0; cursor: pointer; font-weight: 500; font-size: 0.9rem;">
+              مرا به خاطر بسپار
+            </label>
+          </div>
+
+          <button id="loginBtn" type="submit" class="btn btn-primary" style="width: 100%;">
+            ورود به پنل
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- بخش اصلی برنامه -->
+    <div id="appSection" class="hidden">
+      <div class="header-bar">
+        <div class="header-brand">
+          <img src="./logo.png" alt="لوگوی سامانه" class="header-logo" onerror="this.style.display='none'" />
+          <div>
+            <h1 class="header-title">سامانه ثبت و گزارش اضافه‌کاری پرسنل</h1>
+            <div class="header-sub">
+              <span id="liveJalaliDate">در حال دریافت تاریخ...</span> |
+              <span id="liveClock">--:--:--</span> |
+              <span id="currentUserEmail"></span>
+            </div>
+          </div>
+        </div>
+        <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">خروج از حساب</button>
+      </div>
+
+      <div id="globalAlert" class="alert hidden"></div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="dashboardTab">داشبورد</button>
+        <button type="button" class="tab-btn" data-tab="recordTab">ثبت ساعت</button>
+        <button type="button" class="tab-btn" data-tab="recordsTab">سوابق ثبت‌شده</button>
+        <button type="button" class="tab-btn" data-tab="staffTab">مدیریت پرسنل</button>
+        <button type="button" class="tab-btn" data-tab="agencyTab">آژانس</button>
+        <button type="button" class="tab-btn" data-tab="lunchTab">کارکرد نهاری</button>
+        <button type="button" class="tab-btn" data-tab="exportTab">خروجی اکسل</button>
+      </div>
+
+      <!-- تب ۱: داشبورد -->
+      <section id="dashboardTab" class="tab-panel">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">تعداد کل پرسنل فعال</div>
+            <div id="statStaffCount" class="stat-value">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">تعداد کل ردیف‌های ثبت‌شده</div>
+            <div id="statRecordsCount" class="stat-value">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">مجموع کل اضافه‌کاری</div>
+            <div id="statTotalDuration" class="stat-value">00:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">اضافه‌کاری امروز</div>
+            <div id="statTodayDuration" class="stat-value">00:00</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin: 0 0 12px 0; font-size: 1.05rem;">آخرین اضافه‌کاری‌های ثبت‌شده</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>کد پرسنلی</th>
+                  <th>نام و نام خانوادگی</th>
+                  <th>تاریخ</th>
+                  <th>مدت (ساعت:دقیقه)</th>
+                  <th>توضیحات</th>
+                </tr>
+              </thead>
+              <tbody id="recentRecordsBody">
+                <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">در حال بارگذاری...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب ۲: ثبت ساعت -->
+      <section id="recordTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 id="recordFormTitle" style="margin: 0 0 14px 0; font-size: 1.08rem;">ثبت اضافه‌کاری جدید</h2>
+          <form id="overtimeForm">
+            <input type="hidden" id="editingRecordId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="staffFilterInput">جستجوی سریع پرسنل</label>
+                <input id="staffFilterInput" type="text" placeholder="نام یا کد پرسنلی را بنویسید..." />
+              </div>
+
+              <div class="form-group">
+                <label for="recordStaffSelect">انتخاب پرسنل *</label>
+                <select id="recordStaffSelect" required></select>
+              </div>
+
+              <div class="form-group">
+                <label for="recordDateInput">تاریخ شمسی (YYYY/MM/DD) *</label>
+                <input id="recordDateInput" type="text" maxlength="10" inputmode="numeric" required placeholder="1405/09/14" />
+              </div>
+
+              <div class="form-group">
+                <label for="recordHoursInput">ساعت *</label>
+                <input id="recordHoursInput" type="number" min="0" max="99" required value="0" />
+              </div>
+
+              <div class="form-group">
+                <label for="recordMinutesInput">دقیقه *</label>
+                <input id="recordMinutesInput" type="number" min="0" max="59" required value="0" />
+              </div>
+
+              <div class="form-group">
+                <label for="recordDescInput">توضیحات</label>
+                <input id="recordDescInput" type="text" placeholder="بابت شیفت، خط بسته‌بندی، ..." />
+              </div>
+            </div>
+
+            <div class="actions-row" style="margin-top: 16px;">
+              <button id="submitRecordBtn" type="submit" class="btn btn-success">ثبت اضافه‌کاری</button>
+              <button id="cancelEditRecordBtn" type="button" class="btn btn-outline hidden">انصراف از ویرایش</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- تب ۳: سوابق -->
+      <section id="recordsTab" class="tab-panel hidden">
+        <div class="card">
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group">
+              <label for="searchRecordsInput">جستجو در نام، کد یا توضیحات</label>
+              <input id="searchRecordsInput" type="text" placeholder="مثلاً نام فرد یا تاریخ..." />
+            </div>
+            <div class="form-group">
+              <label for="filterDateFrom">از تاریخ شمسی</label>
+              <input id="filterDateFrom" type="text" maxlength="10" inputmode="numeric" placeholder="1405/09/01" />
+            </div>
+            <div class="form-group">
+              <label for="filterDateTo">تا تاریخ شمسی</label>
+              <input id="filterDateTo" type="text" maxlength="10" inputmode="numeric" placeholder="1405/09/30" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>کد پرسنلی</th>
+                  <th>نام و نام خانوادگی</th>
+                  <th>تاریخ</th>
+                  <th>مدت</th>
+                  <th>توضیحات</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب ۴: مدیریت پرسنل -->
+      <section id="staffTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 id="staffFormTitle" style="margin: 0 0 14px 0; font-size: 1.08rem;">افزودن پرسنل جدید</h2>
+          <form id="staffForm">
+            <input type="hidden" id="editingStaffId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="staffCodeInput">کد پرسنلی *</label>
+                <input id="staffCodeInput" type="text" required placeholder="مثلاً 101" />
+              </div>
+              <div class="form-group">
+                <label for="staffNameInput">نام و نام خانوادگی *</label>
+                <input id="staffNameInput" type="text" required placeholder="نام کامل پرسنل" />
+              </div>
+              <div class="form-group">
+                <label for="staffRoleInput">سمت / واحد</label>
+                <input id="staffRoleInput" type="text" placeholder="مثلاً اپراتور خط" />
+              </div>
+            </div>
+            <div class="actions-row" style="margin-top: 14px;">
+              <button type="submit" class="btn btn-primary">ذخیره پرسنل</button>
+              <button id="cancelEditStaffBtn" type="button" class="btn btn-outline hidden">انصراف</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="form-group" style="max-width: 340px; margin-bottom: 12px;">
+            <label for="searchStaffInput">جستجو در لیست پرسنل</label>
+            <input id="searchStaffInput" type="text" placeholder="نام یا کد پرسنلی..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>کد پرسنلی</th>
+                  <th>نام و نام خانوادگی</th>
+                  <th>سمت / واحد</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب آژانس -->
+      <section id="agencyTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 id="agencyFormTitle" style="margin: 0 0 14px 0; font-size: 1.08rem;">ثبت کرایه آژانس</h2>
+          <form id="agencyForm">
+            <input type="hidden" id="editingAgencyId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="agencyDriverInput">نام راننده *</label>
+                <input id="agencyDriverInput" type="text" required placeholder="نام و نام خانوادگی راننده" />
+              </div>
+
+              <div class="form-group">
+                <label for="agencyDestInput">مقصد *</label>
+                <input id="agencyDestInput" type="text" required placeholder="مقصد جابجایی..." />
+              </div>
+
+              <div class="form-group">
+                <label for="agencyFareInput">بهای پرداختی *</label>
+                <input id="agencyFareInput" type="number" min="0" step="any" required placeholder="مثلاً 250000" />
+              </div>
+
+              <div class="form-group">
+                <label for="agencyDateInput">تاریخ شمسی</label>
+                <input id="agencyDateInput" type="text" maxlength="10" inputmode="numeric" placeholder="1405/09/14" />
+              </div>
+
+              <div class="form-group">
+                <label>وضعیت پرداخت</label>
+                <button id="agencyStatusToggleBtn" type="button" class="btn btn-danger" style="width: 100%;" data-paid="false">
+                  پرداخت نشده
+                </button>
+              </div>
+            </div>
+
+            <div class="actions-row" style="margin-top: 16px;">
+              <button id="submitAgencyBtn" type="submit" class="btn btn-primary">ثبت مورد آژانس</button>
+              <button id="cancelEditAgencyBtn" type="button" class="btn btn-outline hidden">انصراف از ویرایش</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="actions-row" style="justify-content: space-between; margin-bottom: 12px;">
+            <div class="form-group" style="max-width: 340px; flex: 1;">
+              <label for="searchAgencyInput">جستجو در نام راننده یا مقصد</label>
+              <input id="searchAgencyInput" type="text" placeholder="نام راننده یا مقصد..." />
+            </div>
+            <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-main);">
+              جمع کل بهای ثبت‌شده: <span id="agencyTotalFare">0</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>نام راننده</th>
+                  <th>مقصد</th>
+                  <th>بهای پرداختی</th>
+                  <th>تاریخ</th>
+                  <th>وضعیت پرداخت (کلیک برای تغییر)</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="agencyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب کارکرد نهاری -->
+      <section id="lunchTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 style="margin: 0 0 10px 0; font-size: 1.08rem;">گزارش کارکرد نهاری و حضور اضافه‌کاری</h2>
+          <p style="margin: 0 0 16px 0; color: var(--text-muted); font-size: 0.9rem;">
+            بازه تاریخ شمسی را وارد کنید تا لیست اشخاص به ترتیب حروف الفبا همراه با تعداد روزهای اضافه‌کاری و مجموع ساعات حضور نمایش داده شود و خروجی اکسل بگیرید.
+          </p>
+
+          <div class="form-grid" style="max-width: 680px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="lunchDateFrom">از تاریخ شمسی</label>
+              <input id="lunchDateFrom" type="text" maxlength="10" inputmode="numeric" placeholder="1405/09/01" />
+            </div>
+            <div class="form-group">
+              <label for="lunchDateTo">تا تاریخ شمسی</label>
+              <input id="lunchDateTo" type="text" maxlength="10" inputmode="numeric" placeholder="1405/09/30" />
+            </div>
+            <div class="form-group">
+              <label for="lunchSearchInput">جستجوی نام یا کد پرسنلی</label>
+              <input id="lunchSearchInput" type="text" placeholder="جستجو..." />
+            </div>
+          </div>
+
+          <div class="actions-row" style="margin-bottom: 16px;">
+            <button id="exportLunchExcelBtn" type="button" class="btn btn-success">
+              دانلود اکسل کارکرد نهاری (.xlsx)
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ردیف</th>
+                  <th>نام و نام خانوادگی (الفبایی)</th>
+                  <th>کد پرسنلی</th>
+                  <th>تعداد روز اضافه‌کاری</th>
+                  <th>مجموع ساعت حضور</th>
+                </tr>
+              </thead>
+              <tbody id="lunchTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب ۵: خروجی اکسل -->
+      <section id="exportTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 style="margin: 0 0 10px 0; font-size: 1.08rem;">خروجی اکسل ماتریسی (.xlsx)</h2>
+          <p style="margin: 0 0 16px 0; color: var(--text-muted); font-size: 0.9rem;">
+            بازه تاریخ شمسی را وارد کنید تا فایل اکسل شامل جدول ماتریسی روزانه و شیت ریز ثبت‌ها ساخته و دانلود شود.
+          </p>
+
+          <div class="form-grid" style="max-width: 560px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="exportDateFrom">از تاریخ شمسی</label>
+              <input id="exportDateFrom" type="text" maxlength="10" inputmode="numeric" placeholder="1405/09/01" />
+            </div>
+            <div class="form-group">
+              <label for="exportDateTo">تا تاریخ شمسی</label>
+              <input id="exportDateTo" type="text" maxlength="10" inputmode="numeric" placeholder="1405/09/30" />
+            </div>
+          </div>
+
+          <button id="exportExcelBtn" type="button" class="btn btn-success">
+            دانلود فایل اکسل (.xlsx)
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://rqkbmeslidpzgfhqkzxt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_fDrY_8PBmdvcBYYUuknzWQ_UYXHn1cF";
+    const REMEMBER_KEY = "overtime_remember_auth_v1";
+
+    function getSavedRememberData() {
+      try {
+        const raw = window.localStorage.getItem(REMEMBER_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const initialRememberData = getSavedRememberData();
+    const shouldPersistSession = initialRememberData ? Boolean(initialRememberData.remember) : true;
+
+    let sbClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false,
+            storage: shouldPersistSession ? window.localStorage : window.sessionStorage
+          }
+        });
+      }
+    } catch (e) {
+      sbClient = null;
+    }
+
+    let currentUser = null;
+    let staffList = [];
+    let recordsList = [];
+    let agencyList = [];
+
+    function toPersianDigits(str) {
+      return String(str).replace(/\d/g, function (d) {
+        return "۰۱۲۳۴۵۶۷۸۹"[d];
+      });
+    }
+
+    function normalizePersianText(str) {
+      return String(str || "")
+        .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+        .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+        .replace(/ي/g, "ی")
+        .replace(/ك/g, "ک")
+        .replace(/\u200c/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function toEnglishDigits(str) {
+      return normalizePersianText(str);
+    }
+
+    function compareStaffCodes(a, b) {
+      const codeA = toEnglishDigits(a && a.personnel_code ? a.personnel_code : "");
+      const codeB = toEnglishDigits(b && b.personnel_code ? b.personnel_code : "");
+      const numA = Number(codeA);
+      const numB = Number(codeB);
+      if (!Number.isNaN(numA) && !Number.isNaN(numB) && codeA !== "" && codeB !== "") {
+        return numA - numB;
+      }
+      return codeA.localeCompare(codeB, "fa", { numeric: true });
+    }
+
+    function formatJalaliSlashInput(rawValue) {
+      const digitsOnly = toEnglishDigits(rawValue).replace(/\D/g, "").slice(0, 8);
+      if (digitsOnly.length <= 4) return digitsOnly;
+      if (digitsOnly.length <= 6) return digitsOnly.slice(0, 4) + "/" + digitsOnly.slice(4);
+      return digitsOnly.slice(0, 4) + "/" + digitsOnly.slice(4, 6) + "/" + digitsOnly.slice(6, 8);
+    }
+
+    function attachJalaliAutoSlash(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.addEventListener("input", function (e) {
+        const formatted = formatJalaliSlashInput(e.target.value);
+        if (e.target.value !== formatted) {
+          e.target.value = formatted;
+        }
+      });
+    }
+
+    function formatNumber(num) {
+      const n = Number(num) || 0;
+      return toPersianDigits(n.toLocaleString("en-US"));
+    }
+
+    function formatDuration(totalMinutes) {
+      const mins = Math.max(0, Number(totalMinutes) || 0);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    }
+
+    function getTodayJalali() {
+      try {
+        const parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(new Date());
+        const yObj = parts.find(function (p) { return p.type === "year"; });
+        const mObj = parts.find(function (p) { return p.type === "month"; });
+        const dObj = parts.find(function (p) { return p.type === "day"; });
+        const y = toEnglishDigits(yObj ? yObj.value : "");
+        const m = toEnglishDigits(mObj ? mObj.value : "");
+        const d = toEnglishDigits(dObj ? dObj.value : "");
+        return y + "/" + m + "/" + d;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function updateClockAndDate() {
+      const now = new Date();
+      const clockEl = document.getElementById("liveClock");
+      const dateEl = document.getElementById("liveJalaliDate");
+      if (clockEl) clockEl.textContent = now.toLocaleTimeString("fa-IR");
+      if (dateEl) {
+        const todayStr = getTodayJalali();
+        dateEl.textContent = todayStr ? "امروز: " + toPersianDigits(todayStr) : "";
+      }
+    }
+
+    function showAlert(elId, message, type) {
+      const alertType = type || "error";
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = message;
+      el.className = "alert alert-" + alertType;
+      el.classList.remove("hidden");
+    }
+
+    function hideAlert(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.add("hidden");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach(function (panel) {
+        panel.classList.toggle("hidden", panel.id !== tabId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetOvertimeFormCompletely() {
+      document.getElementById("editingRecordId").value = "";
+      document.getElementById("recordFormTitle").textContent = "ثبت اضافه‌کاری جدید";
+      document.getElementById("submitRecordBtn").textContent = "ثبت اضافه‌کاری";
+      document.getElementById("cancelEditRecordBtn").classList.add("hidden");
+      document.getElementById("staffFilterInput").value = "";
+      populateStaffSelect("");
+      document.getElementById("recordDateInput").value = "";
+      document.getElementById("recordHoursInput").value = "";
+      document.getElementById("recordMinutesInput").value = "";
+      document.getElementById("recordDescInput").value = "";
+    }
+
+    async function loadAllData() {
+      if (!sbClient) {
+        showAlert("globalAlert", "خطا در بارگذاری کتابخانه اتصال به دیتابیس.", "error");
+        return;
+      }
+
+      const results = await Promise.all([
+        sbClient.from("employees").select("*"),
+        sbClient.from("overtime_records").select("*").order("created_at", { ascending: false }),
+        sbClient.from("agency_records").select("*").order("created_at", { ascending: false })
+      ]);
+
+      const staffRes = results[0];
+      const recordsRes = results[1];
+      const agencyRes = results[2];
+
+      if (staffRes.error) {
+        showAlert("globalAlert", "خطا در دریافت لیست پرسنل: " + staffRes.error.message, "error");
+      } else {
+        staffList = (staffRes.data || []).slice().sort(compareStaffCodes);
+      }
+
+      if (recordsRes.error) {
+        showAlert("globalAlert", "خطا در دریافت سوابق اضافه‌کاری: " + recordsRes.error.message, "error");
+      } else {
+        recordsList = recordsRes.data || [];
+      }
+
+      if (agencyRes && !agencyRes.error) {
+        agencyList = agencyRes.data || [];
+      }
+
+      const filterEl = document.getElementById("staffFilterInput");
+      populateStaffSelect(filterEl ? filterEl.value : "");
+      renderDashboard();
+      renderRecordsTable();
+      renderStaffTable();
+      renderAgencyTable();
+      renderLunchTable();
+    }
+
+    function getStaffInfo(record) {
+      const found = staffList.find(function (s) {
+        return String(s.id) === String(record.staff_id) ||
+          String(s.personnel_code || "") === String(record.personnel_code || "");
+      });
+      return {
+        code: record.personnel_code || (found && found.personnel_code) || "-",
+        name: record.staff_name || (found && found.full_name) || "نامشخص",
+        role: (found && found.role) || ""
+      };
+    }
+
+    function populateStaffSelect(filterText) {
+      const select = document.getElementById("recordStaffSelect");
+      if (!select) return;
+      const tokens = normalizePersianText(filterText || "").toLowerCase().split(" ").filter(Boolean);
+      const filtered = staffList.filter(function (s) {
+        if (!tokens.length) return true;
+        const searchable = normalizePersianText(
+          (s.personnel_code || "") + " " + (s.full_name || "") + " " + (s.role || "")
+        ).toLowerCase();
+        return tokens.every(function (tok) { return searchable.includes(tok); });
+      });
+
+      select.innerHTML = "";
+      const placeholderOpt = document.createElement("option");
+      placeholderOpt.value = "";
+      placeholderOpt.textContent = filtered.length === 0 ? "پرسنلی یافت نشد" : "انتخاب کنید...";
+      select.appendChild(placeholderOpt);
+
+      filtered.forEach(function (s) {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = (s.personnel_code || "") + " - " + (s.full_name || "");
+        select.appendChild(opt);
+      });
+    }
+
+    function renderDashboard() {
+      const todayJalali = getTodayJalali();
+      let totalMins = 0;
+      let todayMins = 0;
+
+      recordsList.forEach(function (r) {
+        const m = Number(r.total_minutes) || 0;
+        totalMins += m;
+        const recDate = toEnglishDigits(r.jalali_date || "");
+        if (todayJalali && recDate === todayJalali) todayMins += m;
+      });
+
+      document.getElementById("statStaffCount").textContent = toPersianDigits(staffList.length);
+      document.getElementById("statRecordsCount").textContent = toPersianDigits(recordsList.length);
+      document.getElementById("statTotalDuration").textContent = toPersianDigits(formatDuration(totalMins));
+      document.getElementById("statTodayDuration").textContent = toPersianDigits(formatDuration(todayMins));
+
+      const recentBody = document.getElementById("recentRecordsBody");
+      const recent = recordsList.slice(0, 8);
+      if (recent.length === 0) {
+        recentBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">هنوز سابقه اضافه‌کاری ثبت نشده است.</td></tr>';
+        return;
+      }
+
+      recentBody.innerHTML = recent.map(function (r) {
+        const info = getStaffInfo(r);
+        return "<tr>" +
+          "<td>" + toPersianDigits(info.code) + "</td>" +
+          "<td>" + info.name + "</td>" +
+          "<td>" + toPersianDigits(r.jalali_date || "") + "</td>" +
+          '<td><span class="badge">' + toPersianDigits(formatDuration(r.total_minutes)) + "</span></td>" +
+          "<td>" + (r.description || "-") + "</td>" +
+          "</tr>";
+      }).join("");
+    }
+
+    function renderRecordsTable() {
+      const body = document.getElementById("recordsTableBody");
+      const searchEl = document.getElementById("searchRecordsInput");
+      const fromEl = document.getElementById("filterDateFrom");
+      const toEl = document.getElementById("filterDateTo");
+
+      const searchQ = toEnglishDigits(searchEl ? searchEl.value : "").toLowerCase();
+      const fromDate = toEnglishDigits(fromEl ? fromEl.value : "");
+      const toDate = toEnglishDigits(toEl ? toEl.value : "");
+
+      const filtered = recordsList.filter(function (r) {
+        const info = getStaffInfo(r);
+        const recDate = toEnglishDigits(r.jalali_date || "");
+        const desc = normalizePersianText(r.description || "").toLowerCase();
+        const codeNorm = normalizePersianText(info.code).toLowerCase();
+        const nameNorm = normalizePersianText(info.name).toLowerCase();
+        const matchesText = !searchQ ||
+          codeNorm.includes(searchQ) ||
+          nameNorm.includes(searchQ) ||
+          desc.includes(searchQ) ||
+          recDate.includes(searchQ);
+        return matchesText && (!fromDate || recDate >= fromDate) && (!toDate || recDate <= toDate);
+      });
+
+      if (filtered.length === 0) {
+        body.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">موردی مطابق فیلتر پیدا نشد.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(function (r) {
+        const info = getStaffInfo(r);
+        return "<tr>" +
+          "<td>" + toPersianDigits(info.code) + "</td>" +
+          "<td>" + info.name + "</td>" +
+          "<td>" + toPersianDigits(r.jalali_date || "") + "</td>" +
+          '<td><span class="badge">' + toPersianDigits(formatDuration(r.total_minutes)) + "</span></td>" +
+          "<td>" + (r.description || "-") + "</td>" +
+          '<td><div class="actions-row">' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="startEditRecord('' + r.id + '')">ویرایش</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('' + r.id + '')">حذف</button>' +
+          "</div></td>" +
+          "</tr>";
+      }).join("");
+    }
+
+    function renderStaffTable() {
+      const body = document.getElementById("staffTableBody");
+      const searchEl = document.getElementById("searchStaffInput");
+      const q = toEnglishDigits(searchEl ? searchEl.value : "").toLowerCase();
+
+      const filtered = staffList.filter(function (s) {
+        const code = normalizePersianText(s.personnel_code || "").toLowerCase();
+        const name = normalizePersianText(s.full_name || "").toLowerCase();
+        const role = normalizePersianText(s.role || "").toLowerCase();
+        return !q || code.includes(q) || name.includes(q) || role.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">پرسنلی یافت نشد.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(function (s) {
+        return "<tr>" +
+          "<td>" + toPersianDigits(s.personnel_code || "") + "</td>" +
+          "<td>" + (s.full_name || "") + "</td>" +
+          "<td>" + (s.role || "-") + "</td>" +
+          '<td><div class="actions-row">' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="startEditStaff('' + s.id + '')">ویرایش</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteStaff('' + s.id + '')">حذف</button>' +
+          "</div></td>" +
+          "</tr>";
+      }).join("");
+    }
+
+    function updateAgencyFormStatusBtn(isPaid) {
+      const btn = document.getElementById("agencyStatusToggleBtn");
+      if (!btn) return;
+      btn.dataset.paid = isPaid ? "true" : "false";
+      if (isPaid) {
+        btn.className = "btn btn-success";
+        btn.textContent = "پرداخت شد";
+      } else {
+        btn.className = "btn btn-danger";
+        btn.textContent = "پرداخت نشده";
+      }
+    }
+
+    function renderAgencyTable() {
+      const body = document.getElementById("agencyTableBody");
+      const totalEl = document.getElementById("agencyTotalFare");
+      if (!body) return;
+
+      const searchEl = document.getElementById("searchAgencyInput");
+      const q = toEnglishDigits(searchEl ? searchEl.value : "").toLowerCase();
+      let totalFare = 0;
+
+      const filtered = agencyList.filter(function (item) {
+        const driver = normalizePersianText(item.driver_name || "").toLowerCase();
+        const dest = normalizePersianText(item.destination || "").toLowerCase();
+        const date = toEnglishDigits(item.jalali_date || "");
+        return !q || driver.includes(q) || dest.includes(q) || date.includes(q);
+      });
+
+      filtered.forEach(function (item) { totalFare += Number(item.fare) || 0; });
+      if (totalEl) totalEl.textContent = formatNumber(totalFare);
+
+      if (filtered.length === 0) {
+        body.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">موردی در بخش آژانس ثبت نشده است.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(function (item) {
+        const isPaid = Boolean(item.is_paid);
+        const btnClass = isPaid ? "btn-success" : "btn-danger";
+        const btnText = isPaid ? "پرداخت شد" : "پرداخت نشده";
+        return "<tr>" +
+          "<td>" + (item.driver_name || "-") + "</td>" +
+          "<td>" + (item.destination || "-") + "</td>" +
+          "<td>" + formatNumber(item.fare) + "</td>" +
+          "<td>" + toPersianDigits(item.jalali_date || "-") + "</td>" +
+          '<td><button type="button" class="btn ' + btnClass + ' btn-sm" onclick="toggleAgencyPaid('' + item.id + '', ' + (!isPaid) + ')">' + btnText + "</button></td>" +
+          '<td><div class="actions-row">' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="startEditAgency('' + item.id + '')">ویرایش</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteAgency('' + item.id + '')">حذف</button>' +
+          "</div></td>" +
+          "</tr>";
+      }).join("");
+    }
+
+    window.toggleAgencyPaid = async function (id, nextPaidState) {
+      const res = await sbClient.from("agency_records").update({ is_paid: nextPaidState }).eq("id", id);
+      if (res.error) {
+        showAlert("globalAlert", "خطا در تغییر وضعیت پرداخت: " + res.error.message, "error");
+        return;
+      }
+      await loadAllData();
+    };
+
+    window.startEditAgency = function (id) {
+      const item = agencyList.find(function (x) { return String(x.id) === String(id); });
+      if (!item) return;
+      document.getElementById("editingAgencyId").value = item.id;
+      document.getElementById("agencyFormTitle").textContent = "ویرایش مورد آژانس";
+      document.getElementById("submitAgencyBtn").textContent = "ذخیره تغییرات";
+      document.getElementById("cancelEditAgencyBtn").classList.remove("hidden");
+      document.getElementById("agencyDriverInput").value = item.driver_name || "";
+      document.getElementById("agencyDestInput").value = item.destination || "";
+      document.getElementById("agencyFareInput").value = item.fare != null ? item.fare : "";
+      document.getElementById("agencyDateInput").value = toEnglishDigits(item.jalali_date || "");
+      updateAgencyFormStatusBtn(Boolean(item.is_paid));
+    };
+
+    window.deleteAgency = async function (id) {
+      if (!confirm("آیا از حذف این مورد آژانس مطمئن هستید؟")) return;
+      const res = await sbClient.from("agency_records").delete().eq("id", id);
+      if (res.error) {
+        showAlert("globalAlert", "خطا در حذف مورد آژانس: " + res.error.message, "error");
+        return;
+      }
+      showAlert("globalAlert", "مورد آژانس با موفقیت حذف شد.", "success");
+      await loadAllData();
+    };
+
+    window.startEditRecord = function (id) {
+      const rec = recordsList.find(function (r) { return String(r.id) === String(id); });
+      if (!rec) return;
+      const totalMins = Number(rec.total_minutes) || 0;
+      document.getElementById("editingRecordId").value = rec.id;
+      document.getElementById("recordFormTitle").textContent = "ویرایش اضافه‌کاری";
+      document.getElementById("submitRecordBtn").textContent = "ذخیره تغییرات";
+      document.getElementById("cancelEditRecordBtn").classList.remove("hidden");
+      document.getElementById("staffFilterInput").value = "";
+      populateStaffSelect("");
+      const select = document.getElementById("recordStaffSelect");
+      if (rec.staff_id && Array.from(select.options).some(function (o) { return String(o.value) === String(rec.staff_id); })) {
+        select.value = rec.staff_id;
+      }
+      document.getElementById("recordDateInput").value = formatJalaliSlashInput(rec.jalali_date || "");
+      document.getElementById("recordHoursInput").value = Math.floor(totalMins / 60);
+      document.getElementById("recordMinutesInput").value = totalMins % 60;
+      document.getElementById("recordDescInput").value = rec.description || "";
+      switchTab("recordTab");
+    };
+
+    window.deleteRecord = async function (id) {
+      if (!confirm("آیا از حذف این سابقه اضافه‌کاری مطمئن هستید؟")) return;
+      const res = await sbClient.from("overtime_records").delete().eq("id", id);
+      if (res.error) {
+        showAlert("globalAlert", "خطا در حذف رکورد: " + res.error.message, "error");
+        return;
+      }
+      showAlert("globalAlert", "سابقه اضافه‌کاری با موفقیت حذف شد.", "success");
+      await loadAllData();
+    };
+
+    function findStaffById(id) {
+      return staffList.find(function (s) { return String(s.id) === String(id); });
+    }
+
+    window.startEditStaff = function (id) {
+      const person = findStaffById(id);
+      if (!person) {
+        showAlert("globalAlert", "اطلاعات این پرسنل پیدا نشد.", "error");
+        return;
+      }
+      document.getElementById("editingStaffId").value = person.id;
+      document.getElementById("staffFormTitle").textContent = "ویرایش اطلاعات پرسنل";
+      document.getElementById("staffCodeInput").value = person.personnel_code || "";
+      document.getElementById("staffNameInput").value = person.full_name || "";
+      document.getElementById("staffRoleInput").value = person.role || "";
+      document.getElementById("cancelEditStaffBtn").classList.remove("hidden");
+      document.getElementById("staffForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    window.deleteStaff = async function (id) {
+      const person = findStaffById(id);
+      const targetId = person ? person.id : id;
+      if (!confirm("آیا از حذف این پرسنل مطمئن هستید؟")) return;
+      const res = await sbClient.from("employees").delete().eq("id", targetId);
+      if (res.error) {
+        showAlert("globalAlert", "خطا در حذف پرسنل (احتمالاً سوابق مرتبط ثبت شده یا دسترسی RLS محدود است): " + res.error.message, "error");
+        return;
+      }
+      if (String(document.getElementById("editingStaffId").value) === String(targetId)) {
+        document.getElementById("editingStaffId").value = "";
+        document.getElementById("staffFormTitle").textContent = "افزودن پرسنل جدید";
+        document.getElementById("cancelEditStaffBtn").classList.add("hidden");
+        document.getElementById("staffForm").reset();
+      }
+      showAlert("globalAlert", "پرسنل با موفقیت حذف شد.", "success");
+      await loadAllData();
+    };
+
+    function getLunchSummaryRows() {
+      const fromEl = document.getElementById("lunchDateFrom");
+      const toEl = document.getElementById("lunchDateTo");
+      const searchEl = document.getElementById("lunchSearchInput");
+
+      const fromDate = toEnglishDigits(fromEl ? fromEl.value : "");
+      const toDate = toEnglishDigits(toEl ? toEl.value : "");
+      const q = toEnglishDigits(searchEl ? searchEl.value : "").toLowerCase();
+
+      const filteredRecords = recordsList.filter(function (r) {
+        const d = toEnglishDigits(r.jalali_date || "");
+        if (!d) return false;
+        if (fromDate && d < fromDate) return false;
+        if (toDate && d > toDate) return false;
+        return true;
+      });
+
+      const personMap = new Map();
+      filteredRecords.forEach(function (r) {
+        const info = getStaffInfo(r);
+        const key = info.name + "__" + info.code;
+        if (!personMap.has(key)) {
+          personMap.set(key, {
+            name: info.name,
+            code: info.code,
+            daysSet: new Set(),
+            totalMins: 0
+          });
+        }
+        const entry = personMap.get(key);
+        const d = toEnglishDigits(r.jalali_date || "");
+        const mins = Number(r.total_minutes) || 0;
+        if (d) entry.daysSet.add(d);
+        entry.totalMins += mins;
+      });
+
+      const rows = Array.from(personMap.values())
+        .filter(function (item) {
+          if (!q) return true;
+          return normalizePersianText(item.name || "").toLowerCase().includes(q) ||
+            normalizePersianText(item.code || "").toLowerCase().includes(q);
+        })
+        .sort(function (a, b) {
+          return String(a.name || "").localeCompare(String(b.name || ""), "fa");
+        });
+
+      return { rows: rows, fromDate: fromDate, toDate: toDate };
+    }
+
+    function renderLunchTable() {
+      const body = document.getElementById("lunchTableBody");
+      if (!body) return;
+
+      const summary = getLunchSummaryRows();
+      const rows = summary.rows;
+      if (rows.length === 0) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">در بازه انتخابی رکوردی یافت نشد.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = rows.map(function (item, idx) {
+        return "<tr>" +
+          "<td>" + toPersianDigits(idx + 1) + "</td>" +
+          "<td>" + item.name + "</td>" +
+          "<td>" + toPersianDigits(item.code) + "</td>" +
+          '<td><span class="badge">' + toPersianDigits(item.daysSet.size) + " روز</span></td>" +
+          '<td><span class="badge">' + toPersianDigits(formatDuration(item.totalMins)) + "</span></td>" +
+          "</tr>";
+      }).join("");
+    }
+
+    function exportLunchExcel() {
+      if (!window.XLSX) {
+        showAlert("globalAlert", "کتابخانه اکسل (SheetJS) بارگذاری نشده است.", "error");
+        return;
+      }
+
+      const summary = getLunchSummaryRows();
+      const rows = summary.rows;
+      const fromDate = summary.fromDate;
+      const toDate = summary.toDate;
+
+      const excelRows = rows.map(function (item, idx) {
+        return {
+          "ردیف": idx + 1,
+          "نام و نام خانوادگی": item.name,
+          "کد پرسنلی": item.code,
+          "تعداد روز اضافه‌کاری": item.daysSet.size,
+          "مجموع ساعت حضور": formatDuration(item.totalMins)
+        };
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(
+        excelRows.length ? excelRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]
+      );
+      XLSX.utils.book_append_sheet(wb, ws, "کارکرد نهاری");
+
+      const fileName = ("karkard_nahari_" + (fromDate || "all") + "_" + (toDate || "all") + ".xlsx").replace(/\//g, "-");
+      XLSX.writeFile(wb, fileName);
+      showAlert("globalAlert", "فایل اکسل کارکرد نهاری با موفقیت دانلود شد.", "success");
+    }
+
+    function exportMatrixExcel() {
+      if (!window.XLSX) {
+        showAlert("globalAlert", "کتابخانه اکسل (SheetJS) بارگذاری نشده است.", "error");
+        return;
+      }
+
+      const fromDate = toEnglishDigits(document.getElementById("exportDateFrom").value);
+      const toDate = toEnglishDigits(document.getElementById("exportDateTo").value);
+
+      const filteredRecords = recordsList.filter(function (r) {
+        const d = toEnglishDigits(r.jalali_date || "");
+        if (!d) return false;
+        if (fromDate && d < fromDate) return false;
+        if (toDate && d > toDate) return false;
+        return true;
+      });
+
+      const datesSet = new Set(filteredRecords.map(function (r) { return toEnglishDigits(r.jalali_date || ""); }));
+      const sortedDates = Array.from(datesSet).sort();
+
+      const matrixMap = new Map();
+      filteredRecords.forEach(function (r) {
+        const info = getStaffInfo(r);
+        const key = info.code + "__" + info.name;
+        if (!matrixMap.has(key)) {
+          matrixMap.set(key, { code: info.code, name: info.name, byDate: {}, totalMins: 0 });
+        }
+        const entry = matrixMap.get(key);
+        const d = toEnglishDigits(r.jalali_date || "");
+        const mins = Number(r.total_minutes) || 0;
+        entry.byDate[d] = (entry.byDate[d] || 0) + mins;
+        entry.totalMins += mins;
+      });
+
+      const matrixRows = Array.from(matrixMap.values()).map(function (entry) {
+        const row = { "کد پرسنلی": entry.code, "نام و نام خانوادگی": entry.name };
+        sortedDates.forEach(function (d) { row[d] = formatDuration(entry.byDate[d] || 0); });
+        row["جمع کل"] = formatDuration(entry.totalMins);
+        return row;
+      });
+
+      const detailRows = filteredRecords.map(function (r) {
+        const info = getStaffInfo(r);
+        return {
+          "کد پرسنلی": info.code,
+          "نام و نام خانوادگی": info.name,
+          "تاریخ شمسی": toEnglishDigits(r.jalali_date || ""),
+          "مدت": formatDuration(r.total_minutes),
+          "دقیقه کل": Number(r.total_minutes) || 0,
+          "توضیحات": r.description || ""
+        };
+      });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(matrixRows.length ? matrixRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]), "جدول ماتریسی اضافه‌کاری");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows.length ? detailRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]), "ریز ثبت‌ها و توضیحات");
+
+      const fileName = ("overtime_matrix_" + (fromDate || "all") + "_" + (toDate || "all") + ".xlsx").replace(/\//g, "-");
+      XLSX.writeFile(wb, fileName);
+      showAlert("globalAlert", "فایل اکسل با موفقیت ساخته و دانلود شد.", "success");
+    }
+
+    function showAuthenticatedUI(user) {
+      currentUser = user;
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+      document.getElementById("currentUserEmail").textContent = (user && user.email) || "";
+      resetOvertimeFormCompletely();
+      const today = getTodayJalali();
+      const agencyDateEl = document.getElementById("agencyDateInput");
+      if (today && agencyDateEl && !agencyDateEl.value) agencyDateEl.value = today;
+      loadAllData();
+    }
+
+    function showLoginUI() {
+      currentUser = null;
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("loginSection").classList.remove("hidden");
+    }
+
+    async function init() {
+      updateClockAndDate();
+      setInterval(updateClockAndDate, 1000);
+
+      [
+        "recordDateInput",
+        "filterDateFrom",
+        "filterDateTo",
+        "agencyDateInput",
+        "lunchDateFrom",
+        "lunchDateTo",
+        "exportDateFrom",
+        "exportDateTo"
+      ].forEach(attachJalaliAutoSlash);
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { switchTab(btn.dataset.tab); });
+      });
+
+      const savedAuth = getSavedRememberData();
+      if (savedAuth) {
+        const rememberBox = document.getElementById("rememberMeCheckbox");
+        if (rememberBox) rememberBox.checked = Boolean(savedAuth.remember);
+        if (savedAuth.remember && savedAuth.email) {
+          document.getElementById("loginEmail").value = savedAuth.email;
+          if (savedAuth.password) {
+            document.getElementById("loginPassword").value = savedAuth.password;
+          }
+        }
+      }
+
+      document.getElementById("loginForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        hideAlert("loginAlert");
+        const btn = document.getElementById("loginBtn");
+        btn.disabled = true;
+        btn.textContent = "در حال ورود...";
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const rememberBox = document.getElementById("rememberMeCheckbox");
+        const remember = Boolean(rememberBox && rememberBox.checked);
+
+        try {
+          if (remember) {
+            window.localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: true, email: email, password: password }));
+          } else {
+            window.localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: false }));
+          }
+        } catch (err) {}
+
+        if (!sbClient) {
+          btn.disabled = false;
+          btn.textContent = "ورود به پنل";
+          showAlert("loginAlert", "کتابخانه اتصال به Supabase بارگذاری نشده است.", "error");
+          return;
+        }
+
+        const authRes = await sbClient.auth.signInWithPassword({ email: email, password: password });
+        btn.disabled = false;
+        btn.textContent = "ورود به پنل";
+        if (authRes.error) {
+          showAlert("loginAlert", "خطا در ورود: " + authRes.error.message, "error");
+          return;
+        }
+        showAuthenticatedUI(authRes.data.user);
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async function () {
+        if (sbClient) {
+          await sbClient.auth.signOut();
+        }
+        const saved = getSavedRememberData();
+        if (saved && saved.remember) {
+          document.getElementById("loginEmail").value = saved.email || "";
+          document.getElementById("loginPassword").value = saved.password || "";
+        } else {
+          document.getElementById("loginEmail").value = "";
+          document.getElementById("loginPassword").value = "";
+        }
+        showLoginUI();
+      });
+
+      document.getElementById("staffFilterInput").addEventListener("input", function (e) {
+        populateStaffSelect(e.target.value);
+      });
+
+      document.getElementById("overtimeForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const editId = document.getElementById("editingRecordId").value;
+        const staffId = document.getElementById("recordStaffSelect").value;
+        if (!staffId) {
+          showAlert("globalAlert", "لطفاً یک پرسنل را انتخاب کنید.", "error");
+          return;
+        }
+        const jalaliDate = toEnglishDigits(document.getElementById("recordDateInput").value);
+        const hours = Math.max(0, parseInt(document.getElementById("recordHoursInput").value, 10) || 0);
+        const minutes = Math.max(0, Math.min(59, parseInt(document.getElementById("recordMinutesInput").value, 10) || 0));
+        const totalMinutes = hours * 60 + minutes;
+        const description = document.getElementById("recordDescInput").value.trim();
+        const selectedStaff = staffList.find(function (s) { return String(s.id) === String(staffId); });
+        const payload = {
+          staff_id: staffId || null,
+          personnel_code: selectedStaff ? selectedStaff.personnel_code : null,
+          staff_name: selectedStaff ? selectedStaff.full_name : null,
+          jalali_date: jalaliDate,
+          total_minutes: totalMinutes,
+          description: description
+        };
+        const res = editId
+          ? await sbClient.from("overtime_records").update(payload).eq("id", editId)
+          : await sbClient.from("overtime_records").insert([payload]);
+        if (res.error) {
+          showAlert("globalAlert", "خطا در ذخیره اضافه‌کاری: " + res.error.message, "error");
+          return;
+        }
+        resetOvertimeFormCompletely();
+        showAlert("globalAlert", "اطلاعات اضافه‌کاری با موفقیت ذخیره شد.", "success");
+        await loadAllData();
+      });
+
+      document.getElementById("cancelEditRecordBtn").addEventListener("click", function () {
+        resetOvertimeFormCompletely();
+      });
+
+      document.getElementById("staffForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const editId = document.getElementById("editingStaffId").value;
+        const personnelCode = toEnglishDigits(document.getElementById("staffCodeInput").value);
+        const fullName = normalizePersianText(document.getElementById("staffNameInput").value);
+        const role = normalizePersianText(document.getElementById("staffRoleInput").value);
+        if (!personnelCode || !fullName) {
+          showAlert("globalAlert", "کد پرسنلی و نام و نام خانوادگی الزامی است.", "error");
+          return;
+        }
+        const payload = { personnel_code: personnelCode, full_name: fullName, role: role };
+        const res = editId
+          ? await sbClient.from("employees").update(payload).eq("id", editId).select()
+          : await sbClient.from("employees").insert([payload]).select();
+        if (res.error) {
+          showAlert("globalAlert", "خطا در ذخیره پرسنل: " + res.error.message, "error");
+          return;
+        }
+        document.getElementById("editingStaffId").value = "";
+        document.getElementById("staffFormTitle").textContent = "افزودن پرسنل جدید";
+        document.getElementById("cancelEditStaffBtn").classList.add("hidden");
+        document.getElementById("staffForm").reset();
+        showAlert("globalAlert", "اطلاعات پرسنل با موفقیت ذخیره شد.", "success");
+        await loadAllData();
+      });
+
+      document.getElementById("cancelEditStaffBtn").addEventListener("click", function () {
+        document.getElementById("editingStaffId").value = "";
+        document.getElementById("staffFormTitle").textContent = "افزودن پرسنل جدید";
+        document.getElementById("cancelEditStaffBtn").classList.add("hidden");
+        document.getElementById("staffForm").reset();
+      });
+
+      ["searchRecordsInput", "filterDateFrom", "filterDateTo"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderRecordsTable);
+      });
+
+      document.getElementById("searchStaffInput").addEventListener("input", renderStaffTable);
+      document.getElementById("exportExcelBtn").addEventListener("click", exportMatrixExcel);
+
+      document.getElementById("agencyStatusToggleBtn").addEventListener("click", function (e) {
+        const currentPaid = e.currentTarget.dataset.paid === "true";
+        updateAgencyFormStatusBtn(!currentPaid);
+      });
+
+      document.getElementById("agencyForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const editId = document.getElementById("editingAgencyId").value;
+        const driverName = document.getElementById("agencyDriverInput").value.trim();
+        const destination = document.getElementById("agencyDestInput").value.trim();
+        const fare = Number(toEnglishDigits(document.getElementById("agencyFareInput").value)) || 0;
+        const jalaliDate = toEnglishDigits(document.getElementById("agencyDateInput").value);
+        const isPaid = document.getElementById("agencyStatusToggleBtn").dataset.paid === "true";
+        const payload = { driver_name: driverName, destination: destination, fare: fare, jalali_date: jalaliDate, is_paid: isPaid };
+        const res = editId
+          ? await sbClient.from("agency_records").update(payload).eq("id", editId)
+          : await sbClient.from("agency_records").insert([payload]);
+        if (res.error) {
+          showAlert("globalAlert", "خطا در ذخیره اطلاعات آژانس (ابتدا جدول agency_records را در Supabase بسازید): " + res.error.message, "error");
+          return;
+        }
+        document.getElementById("editingAgencyId").value = "";
+        document.getElementById("agencyFormTitle").textContent = "ثبت کرایه آژانس";
+        document.getElementById("submitAgencyBtn").textContent = "ثبت مورد آژانس";
+        document.getElementById("cancelEditAgencyBtn").classList.add("hidden");
+        document.getElementById("agencyDriverInput").value = "";
+        document.getElementById("agencyDestInput").value = "";
+        document.getElementById("agencyFareInput").value = "";
+        updateAgencyFormStatusBtn(false);
+        showAlert("globalAlert", "اطلاعات آژانس با موفقیت ذخیره شد.", "success");
+        await loadAllData();
+      });
+
+      document.getElementById("cancelEditAgencyBtn").addEventListener("click", function () {
+        document.getElementById("editingAgencyId").value = "";
+        document.getElementById("agencyFormTitle").textContent = "ثبت کرایه آژانس";
+        document.getElementById("submitAgencyBtn").textContent = "ثبت مورد آژانس";
+        document.getElementById("cancelEditAgencyBtn").classList.add("hidden");
+        document.getElementById("agencyDriverInput").value = "";
+        document.getElementById("agencyDestInput").value = "";
+        document.getElementById("agencyFareInput").value = "";
+        updateAgencyFormStatusBtn(false);
+      });
+
+      document.getElementById("searchAgencyInput").addEventListener("input", renderAgencyTable);
+
+      ["lunchDateFrom", "lunchDateTo", "lunchSearchInput"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderLunchTable);
+      });
+      document.getElementById("exportLunchExcelBtn").addEventListener("click", exportLunchExcel);
+
+      document.addEventListener("focusin", function (e) {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) && window.innerWidth <= 768) {
+          document.body.classList.add("keyboard-open");
+        }
+      });
+
+      document.addEventListener("focusout", function () {
+        setTimeout(function () {
+          const active = document.activeElement;
+          if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) {
+            document.body.classList.remove("keyboard-open");
+          }
+        }, 120);
+      });
+
+      if (!sbClient) {
+        showLoginUI();
+        showAlert("loginAlert", "امکان اتصال به سرویس Supabase وجود ندارد. لطفاً اینترنت را بررسی کنید.", "error");
+        return;
+      }
+
+      try {
+        const sessionRes = await sbClient.auth.getSession();
+        if (sessionRes && sessionRes.data && sessionRes.data.session && sessionRes.data.session.user) {
+          showAuthenticatedUI(sessionRes.data.session.user);
+        } else {
+          showLoginUI();
+        }
+      } catch (err) {
+        showLoginUI();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
