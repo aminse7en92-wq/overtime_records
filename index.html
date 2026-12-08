@@ -1659,14 +1659,24 @@
         }
       });
 
-      const rows = Array.from(personMap.values()).map(function (item) {
-        return {
-          code: item.code,
-          name: item.name,
-          activity: item.activities.join(" / "),
-          totalMins: item.totalMins
-        };
-      });
+      const rows = Array.from(personMap.values())
+        .map(function (item) {
+          return {
+            code: item.code,
+            name: item.name,
+            activity: item.activities.join(" / "),
+            totalMins: item.totalMins
+          };
+        })
+        .sort(function (a, b) {
+          const actA = normalizePersianText(a.activity || "");
+          const actB = normalizePersianText(b.activity || "");
+          if (!actA && actB) return 1;
+          if (actA && !actB) return -1;
+          const actCmp = actA.localeCompare(actB, "fa");
+          if (actCmp !== 0) return actCmp;
+          return normalizePersianText(a.name || "").localeCompare(normalizePersianText(b.name || ""), "fa");
+        });
 
       return { targetDate: targetCanon, rows: rows };
     }
