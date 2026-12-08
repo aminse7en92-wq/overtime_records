@@ -15,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
   <style>
     :root {
       --bg-color: #f1f5f9;
@@ -45,7 +46,7 @@
       font-family: 'Vazirmatn', Tahoma, sans-serif;
       background: var(--bg-color);
       margin: 0;
-      padding: 16px 16px calc(118px + var(--safe-bottom)) 16px;
+      padding: 16px 16px calc(126px + var(--safe-bottom)) 16px;
       direction: rtl;
       color: var(--text-main);
       line-height: 1.65;
@@ -266,9 +267,49 @@
       color: #1e293b;
     }
 
+    .activity-manager-box {
+      margin-top: 18px;
+      padding: 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      background: var(--surface-muted);
+    }
+
+    .activity-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .activity-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .chip-icon-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+
+    .chip-edit { color: var(--primary); }
+    .chip-del { color: var(--danger); }
+
     @media (max-width: 768px) {
       body {
-        padding: 10px 10px calc(126px + var(--safe-bottom)) 10px;
+        padding: 10px 10px calc(134px + var(--safe-bottom)) 10px;
       }
 
       .login-wrapper {
@@ -329,6 +370,7 @@
         flex: 1 1 auto;
       }
 
+      /* منوی پایین گوشی: شبکه ۴ ستونه با نمایش تمام ۸ تب در قاب صفحه بدون نیاز به کشیدن به چپ و راست */
       .tabs {
         position: fixed;
         bottom: calc(8px + var(--safe-bottom));
@@ -358,7 +400,7 @@
         border: 1px solid rgba(255, 255, 255, 0.12);
         padding: 6px 4px;
         border-radius: 10px;
-        font-size: 0.72rem;
+        font-size: 0.71rem;
         font-weight: 700;
         line-height: 1.25;
         text-align: center;
@@ -456,6 +498,7 @@
         <button type="button" class="tab-btn" data-tab="staffTab">پرسنل</button>
         <button type="button" class="tab-btn" data-tab="agencyTab">آژانس</button>
         <button type="button" class="tab-btn" data-tab="lunchTab">نهاری</button>
+        <button type="button" class="tab-btn" data-tab="docxTab">فرم A5</button>
         <button type="button" class="tab-btn" data-tab="exportTab">اکسل</button>
       </div>
 
@@ -490,7 +533,7 @@
                   <th>نام و نام خانوادگی</th>
                   <th>تاریخ</th>
                   <th>مدت (ساعت:دقیقه)</th>
-                  <th>توضیحات</th>
+                  <th>شرح فعالیت</th>
                 </tr>
               </thead>
               <tbody id="recentRecordsBody">
@@ -534,16 +577,33 @@
               </div>
 
               <div class="form-group">
-                <label for="recordDescInput">توضیحات</label>
-                <input id="recordDescInput" type="text" placeholder="بابت شیفت، خط بسته‌بندی، ..." />
+                <label for="recordDescSelect">شرح فعالیت *</label>
+                <select id="recordDescSelect"></select>
               </div>
             </div>
 
             <div class="actions-row" style="margin-top: 16px;">
               <button id="submitRecordBtn" type="submit" class="btn btn-success">ثبت اضافه‌کاری</button>
               <button id="cancelEditRecordBtn" type="button" class="btn btn-outline hidden">انصراف از ویرایش</button>
+              <button id="toggleActivityManagerBtn" type="button" class="btn btn-outline">مدیریت عناوین شرح فعالیت</button>
             </div>
           </form>
+
+          <!-- پنل افزودن، ویرایش و حذف عناوین شرح فعالیت -->
+          <div id="activityManagerBox" class="activity-manager-box hidden">
+            <div style="font-weight: 800; font-size: 0.94rem; margin-bottom: 10px;">
+              افزودن / ویرایش / حذف عناوین شرح فعالیت
+            </div>
+            <div class="actions-row">
+              <input type="hidden" id="editingActivityIndex" value="" />
+              <div style="flex: 1 1 220px;">
+                <input id="newActivityTitleInput" type="text" placeholder="عنوان جدید شرح فعالیت را وارد کنید..." />
+              </div>
+              <button id="saveActivityTitleBtn" type="button" class="btn btn-primary btn-sm">افزودن عنوان</button>
+              <button id="cancelEditActivityBtn" type="button" class="btn btn-outline btn-sm hidden">انصراف</button>
+            </div>
+            <div id="activityChipsList" class="activity-chips"></div>
+          </div>
         </div>
       </section>
 
@@ -552,7 +612,7 @@
         <div class="card">
           <div class="form-grid" style="margin-bottom: 14px;">
             <div class="form-group">
-              <label for="searchRecordsInput">جستجو در نام، کد یا توضیحات</label>
+              <label for="searchRecordsInput">جستجو در نام، کد یا شرح فعالیت</label>
               <input id="searchRecordsInput" type="text" placeholder="مثلاً نام فرد یا تاریخ..." />
             </div>
             <div class="form-group">
@@ -573,7 +633,7 @@
                   <th>نام و نام خانوادگی</th>
                   <th>تاریخ</th>
                   <th>مدت</th>
-                  <th>توضیحات</th>
+                  <th>شرح فعالیت</th>
                   <th>عملیات</th>
                 </tr>
               </thead>
@@ -748,7 +808,45 @@
         </div>
       </section>
 
-      <!-- تب ۵: خروجی اکسل -->
+      <!-- تب فرم داکیومنت A5 -->
+      <section id="docxTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 style="margin: 0 0 10px 0; font-size: 1.08rem;">خروجی فرم درخواست نهار و اضافه‌کاری (A5 Word)</h2>
+          <p style="margin: 0 0 16px 0; color: var(--text-muted); font-size: 0.9rem;">
+            تاریخ شمسی مورد نظر را انتخاب کنید تا لیست پرسنل ثبت‌شده در آن تاریخ همراه با «شرح فعالیت» دقیقاً در قالب فایل داکیومنت A5 با جداول وسط‌چین و فونت Tahoma ساخته و دانلود شود.
+          </p>
+
+          <div class="form-grid" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="docxDateInput">تاریخ شمسی (YYYY/MM/DD) *</label>
+              <input id="docxDateInput" type="text" maxlength="10" inputmode="numeric" placeholder="1405/09/14" />
+            </div>
+          </div>
+
+          <div class="actions-row" style="margin-bottom: 16px;">
+            <button id="exportDocxA5Btn" type="button" class="btn btn-primary" style="width: 100%;">
+              دانلود فایل داکیومنت A5 (.docx)
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ردیف</th>
+                  <th>کد پرسنلی</th>
+                  <th>نام و نام خانوادگی</th>
+                  <th>شرح فعالیت</th>
+                  <th>مدت</th>
+                </tr>
+              </thead>
+              <tbody id="docxPreviewTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب اکسل -->
       <section id="exportTab" class="tab-panel hidden">
         <div class="card">
           <h2 style="margin: 0 0 10px 0; font-size: 1.08rem;">خروجی اکسل ماتریسی (.xlsx)</h2>
@@ -779,6 +877,40 @@
     const SUPABASE_URL = "https://rqkbmeslidpzgfhqkzxt.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_fDrY_8PBmdvcBYYUuknzWQ_UYXHn1cF";
     const REMEMBER_KEY = "overtime_remember_auth_v1";
+    const ACTIVITY_TITLES_KEY = "overtime_activity_titles_v1";
+
+    const DEFAULT_ACTIVITY_TITLES = [
+      "بسته‌بندی و سورتینگ",
+      "بارگیری و تخلیه",
+      "نظافت و شستشو",
+      "واکسیناسیون",
+      "تعمیرات و نگهداری",
+      "انبارگردانی",
+      "امور اداری و آمار"
+    ];
+
+    function getSavedActivityTitles() {
+      try {
+        const raw = window.localStorage.getItem(ACTIVITY_TITLES_KEY);
+        if (!raw) {
+          window.localStorage.setItem(ACTIVITY_TITLES_KEY, JSON.stringify(DEFAULT_ACTIVITY_TITLES));
+          return DEFAULT_ACTIVITY_TITLES.slice();
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        return DEFAULT_ACTIVITY_TITLES.slice();
+      } catch (e) {
+        return DEFAULT_ACTIVITY_TITLES.slice();
+      }
+    }
+
+    function saveActivityTitles(list) {
+      try {
+        window.localStorage.setItem(ACTIVITY_TITLES_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    let activityTitles = getSavedActivityTitles();
 
     function escapeHtmlAttr(val) {
       return String(val == null ? "" : val)
@@ -936,7 +1068,88 @@
       document.querySelectorAll(".tab-panel").forEach(function (panel) {
         panel.classList.toggle("hidden", panel.id !== tabId);
       });
+      if (tabId === "docxTab") {
+        renderDocxPreviewTable();
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function populateActivitySelect(selectedValue) {
+      const select = document.getElementById("recordDescSelect");
+      if (!select) return;
+      const currentVal = selectedValue !== undefined ? selectedValue : select.value;
+      select.innerHTML = "";
+
+      const defaultOpt = document.createElement("option");
+      defaultOpt.value = "";
+      defaultOpt.textContent = "انتخاب شرح فعالیت...";
+      select.appendChild(defaultOpt);
+
+      activityTitles.forEach(function (title) {
+        const opt = document.createElement("option");
+        opt.value = title;
+        opt.textContent = title;
+        select.appendChild(opt);
+      });
+
+      if (currentVal && !activityTitles.includes(currentVal)) {
+        const customOpt = document.createElement("option");
+        customOpt.value = currentVal;
+        customOpt.textContent = currentVal;
+        select.appendChild(customOpt);
+      }
+
+      if (currentVal) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderActivityChips() {
+      const container = document.getElementById("activityChipsList");
+      if (!container) return;
+      if (activityTitles.length === 0) {
+        container.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">هیچ عنوانی ثبت نشده است.</span>';
+        return;
+      }
+      container.innerHTML = activityTitles.map(function (title, idx) {
+        return '<span class="activity-chip">' +
+          '<span>' + escapeHtmlAttr(title) + '</span>' +
+          '<button type="button" class="chip-icon-btn chip-edit" data-action="edit-activity" data-index="' + idx + '" title="ویرایش">✎</button>' +
+          '<button type="button" class="chip-icon-btn chip-del" data-action="delete-activity" data-index="' + idx + '" title="حذف">✕</button>' +
+          '</span>';
+      }).join("");
+    }
+
+    function startEditActivityTitle(idx) {
+      const index = Number(idx);
+      if (Number.isNaN(index) || !activityTitles[index]) return;
+      document.getElementById("editingActivityIndex").value = String(index);
+      document.getElementById("newActivityTitleInput").value = activityTitles[index];
+      document.getElementById("saveActivityTitleBtn").textContent = "ذخیره ویرایش";
+      document.getElementById("cancelEditActivityBtn").classList.remove("hidden");
+      document.getElementById("newActivityTitleInput").focus();
+    }
+
+    function resetActivityEditor() {
+      document.getElementById("editingActivityIndex").value = "";
+      document.getElementById("newActivityTitleInput").value = "";
+      document.getElementById("saveActivityTitleBtn").textContent = "افزودن عنوان";
+      document.getElementById("cancelEditActivityBtn").classList.add("hidden");
+    }
+
+    function deleteActivityTitle(idx) {
+      const index = Number(idx);
+      if (Number.isNaN(index) || !activityTitles[index]) return;
+      const removed = activityTitles[index];
+      if (!confirm('آیا از حذف عنوان «' + removed + '» مطمئن هستید؟')) return;
+      activityTitles.splice(index, 1);
+      saveActivityTitles(activityTitles);
+      if (document.getElementById("editingActivityIndex").value === String(index)) {
+        resetActivityEditor();
+      }
+      populateActivitySelect();
+      renderActivityChips();
+      showAlert("globalAlert", "عنوان شرح فعالیت حذف شد.", "success");
     }
 
     function resetOvertimeFormCompletely() {
@@ -949,7 +1162,7 @@
       document.getElementById("recordDateInput").value = "";
       document.getElementById("recordHoursInput").value = "";
       document.getElementById("recordMinutesInput").value = "";
-      document.getElementById("recordDescInput").value = "";
+      populateActivitySelect("");
     }
 
     async function loadAllData() {
@@ -991,6 +1204,7 @@
       renderStaffTable();
       renderAgencyTable();
       renderLunchTable();
+      renderDocxPreviewTable();
     }
 
     function getStaffInfo(record) {
@@ -1251,7 +1465,7 @@
       document.getElementById("recordDateInput").value = formatJalaliSlashInput(rec.jalali_date || "");
       document.getElementById("recordHoursInput").value = Math.floor(totalMins / 60);
       document.getElementById("recordMinutesInput").value = totalMins % 60;
-      document.getElementById("recordDescInput").value = rec.description || "";
+      populateActivitySelect(rec.description || "");
       switchTab("recordTab");
     }
 
@@ -1390,6 +1604,313 @@
       }).join("");
     }
 
+    function getRecordsForDocxDate() {
+      const dateEl = document.getElementById("docxDateInput");
+      const targetDate = toEnglishDigits(dateEl ? dateEl.value : "");
+      if (!targetDate) return { targetDate: "", rows: [] };
+
+      const matched = recordsList.filter(function (r) {
+        return toEnglishDigits(r.jalali_date || "") === targetDate;
+      });
+
+      // Deduplicate by person on the same date while combining activity descriptions if needed
+      const personMap = new Map();
+      matched.forEach(function (r) {
+        const info = getStaffInfo(r);
+        const key = info.code + "__" + info.name;
+        const desc = normalizePersianText(r.description || "");
+        if (!personMap.has(key)) {
+          personMap.set(key, {
+            code: info.code,
+            name: info.name,
+            activities: desc ? [desc] : [],
+            totalMins: Number(r.total_minutes) || 0
+          });
+        } else {
+          const existing = personMap.get(key);
+          existing.totalMins += Number(r.total_minutes) || 0;
+          if (desc && !existing.activities.includes(desc)) {
+            existing.activities.push(desc);
+          }
+        }
+      });
+
+      const rows = Array.from(personMap.values()).map(function (item) {
+        return {
+          code: item.code,
+          name: item.name,
+          activity: item.activities.join(" / "),
+          totalMins: item.totalMins
+        };
+      });
+
+      return { targetDate: targetDate, rows: rows };
+    }
+
+    function renderDocxPreviewTable() {
+      const body = document.getElementById("docxPreviewTableBody");
+      if (!body) return;
+      const res = getRecordsForDocxDate();
+      if (!res.targetDate) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">لطفاً تاریخ شمسی را وارد کنید.</td></tr>';
+        return;
+      }
+      if (res.rows.length === 0) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">در تاریخ ' + toPersianDigits(res.targetDate) + ' رکوردی ثبت نشده است.</td></tr>';
+        return;
+      }
+      body.innerHTML = res.rows.map(function (item, idx) {
+        return "<tr>" +
+          "<td>" + toPersianDigits(idx + 1) + "</td>" +
+          "<td>" + toPersianDigits(item.code) + "</td>" +
+          "<td>" + item.name + "</td>" +
+          "<td>" + (item.activity || "-") + "</td>" +
+          '<td><span class="badge">' + toPersianDigits(formatDuration(item.totalMins)) + "</span></td>" +
+          "</tr>";
+      }).join("");
+    }
+
+    async function exportA5DocxFile() {
+      if (!window.docx) {
+        showAlert("globalAlert", "کتابخانه تولید فایل ورد (docx) بارگذاری نشده است.", "error");
+        return;
+      }
+
+      const res = getRecordsForDocxDate();
+      if (!res.targetDate || res.targetDate.length < 8) {
+        showAlert("globalAlert", "لطفاً تاریخ شمسی معتبر (مثلاً 1405/09/14) وارد کنید.", "error");
+        return;
+      }
+
+      const {
+        Document,
+        Packer,
+        Paragraph,
+        TextRun,
+        Table,
+        TableRow,
+        TableCell,
+        WidthType,
+        AlignmentType,
+        VerticalAlign,
+        BorderStyle,
+        ShadingType,
+        HeightRule,
+        convertMillimetersToTwip
+      } = window.docx;
+
+      const rowsData = res.rows;
+      const totalRowsNeeded = Math.max(12, Math.ceil(rowsData.length / 2));
+
+      function makeRtlRun(text, sizePt, bold) {
+        return new TextRun({
+          text: String(text || ""),
+          font: {
+            name: "Tahoma",
+            cs: "Tahoma",
+            ascii: "Tahoma",
+            hAnsi: "Tahoma"
+          },
+          size: Math.round(sizePt * 2),
+          bold: Boolean(bold),
+          rightToLeft: true
+        });
+      }
+
+      function makeCell(text, widthMm, options) {
+        const opts = options || {};
+        const isHeader = Boolean(opts.isHeader);
+        const isSpacer = Boolean(opts.isSpacer);
+        const noBorder = Boolean(opts.noBorder);
+        const sizePt = opts.sizePt || 8.5;
+        const bold = Boolean(opts.bold);
+
+        let borders;
+        if (noBorder) {
+          borders = {
+            top: { style: BorderStyle.NONE, size: 0, color: "auto" },
+            bottom: { style: BorderStyle.NONE, size: 0, color: "auto" },
+            left: { style: BorderStyle.NONE, size: 0, color: "auto" },
+            right: { style: BorderStyle.NONE, size: 0, color: "auto" }
+          };
+        } else if (isSpacer) {
+          borders = {
+            top: { style: BorderStyle.NONE, size: 0, color: "auto" },
+            bottom: { style: BorderStyle.NONE, size: 0, color: "auto" },
+            left: { style: BorderStyle.SINGLE, size: 8, color: "000000" },
+            right: { style: BorderStyle.SINGLE, size: 8, color: "000000" }
+          };
+        } else if (isHeader) {
+          borders = {
+            top: { style: BorderStyle.SINGLE, size: 8, color: "000000" },
+            bottom: { style: BorderStyle.DOUBLE, size: 8, color: "000000" },
+            left: { style: BorderStyle.SINGLE, size: 8, color: "000000" },
+            right: { style: BorderStyle.SINGLE, size: 8, color: "000000" }
+          };
+        } else {
+          borders = {
+            top: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+            bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+            left: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+            right: { style: BorderStyle.SINGLE, size: 6, color: "000000" }
+          };
+        }
+
+        return new TableCell({
+          width: { size: convertMillimetersToTwip(widthMm), type: WidthType.DXA },
+          verticalAlign: VerticalAlign.CENTER,
+          shading: isHeader ? { fill: "E2E8F0", type: ShadingType.CLEAR, color: "auto" } : undefined,
+          borders: borders,
+          margins: isSpacer
+            ? { top: 0, bottom: 0, left: 0, right: 0 }
+            : { top: 30, bottom: 30, left: 45, right: 45 },
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              bidirectional: true,
+              spacing: { before: 0, after: 0, line: 260 },
+              children: [makeRtlRun(text, sizePt, bold)]
+            })
+          ]
+        });
+      }
+
+      // Column widths matching the exact A5 form (126mm printable width)
+      const colWidths = [8, 28, 26, 2, 8, 28, 26];
+      const headerTitles = ["ردیف", "نام و نام خانوادگی", "شرح فعالیت", "", "ردیف", "نام و نام خانوادگی", "شرح فعالیت"];
+
+      const tableRows = [];
+
+      // Header row
+      tableRows.push(
+        new TableRow({
+          height: { value: 360, rule: HeightRule.ATLEAST },
+          children: headerTitles.map(function (hTitle, cIdx) {
+            if (cIdx === 3) {
+              return makeCell("", colWidths[cIdx], { isSpacer: true, sizePt: 6 });
+            }
+            return makeCell(hTitle, colWidths[cIdx], { isHeader: true, sizePt: 8, bold: true });
+          })
+        })
+      );
+
+      // Data rows (1..totalRowsNeeded on right, totalRowsNeeded+1..2*totalRowsNeeded on left)
+      for (let i = 0; i < totalRowsNeeded; i++) {
+        const rightIdx = i;
+        const leftIdx = i + totalRowsNeeded;
+        const rightPerson = rowsData[rightIdx] || null;
+        const leftPerson = rowsData[leftIdx] || null;
+
+        tableRows.push(
+          new TableRow({
+            height: { value: 330, rule: HeightRule.ATLEAST },
+            children: [
+              makeCell(String(rightIdx + 1), colWidths[0], { sizePt: 8.5, bold: true }),
+              makeCell(rightPerson ? rightPerson.name : "", colWidths[1], { sizePt: 8.2, bold: false }),
+              makeCell(rightPerson ? rightPerson.activity : "", colWidths[2], { sizePt: 8.0, bold: false }),
+              makeCell("", colWidths[3], { isSpacer: true, sizePt: 6 }),
+              makeCell(String(leftIdx + 1), colWidths[4], { sizePt: 8.5, bold: true }),
+              makeCell(leftPerson ? leftPerson.name : "", colWidths[5], { sizePt: 8.2, bold: false }),
+              makeCell(leftPerson ? leftPerson.activity : "", colWidths[6], { sizePt: 8.0, bold: false })
+            ]
+          })
+        );
+      }
+
+      const mainTable = new Table({
+        alignment: AlignmentType.CENTER,
+        visuallyRightToLeft: true,
+        rows: tableRows
+      });
+
+      const sigTable = new Table({
+        alignment: AlignmentType.CENTER,
+        visuallyRightToLeft: true,
+        rows: [
+          new TableRow({
+            children: [
+              makeCell("مسئول قسمت", 63, { noBorder: true, sizePt: 9.5, bold: true }),
+              makeCell("مدیر مزرعه", 63, { noBorder: true, sizePt: 9.5, bold: true })
+            ]
+          })
+        ]
+      });
+
+      const formattedDate = res.targetDate;
+
+      const doc = new Document({
+        sections: [
+          {
+            properties: {
+              page: {
+                size: {
+                  width: convertMillimetersToTwip(148),
+                  height: convertMillimetersToTwip(210)
+                },
+                margin: {
+                  top: convertMillimetersToTwip(11),
+                  bottom: convertMillimetersToTwip(11),
+                  left: convertMillimetersToTwip(11),
+                  right: convertMillimetersToTwip(11)
+                }
+              }
+            },
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                bidirectional: true,
+                spacing: { before: 0, after: 60, line: 300 },
+                children: [makeRtlRun("مدیریت محترم واحد - جناب آقای مهندس ابوالقاسمی", 10, true)]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                bidirectional: true,
+                spacing: { before: 0, after: 60, line: 300 },
+                children: [makeRtlRun("با سلام", 9.5, true)]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                bidirectional: true,
+                spacing: { before: 0, after: 160, line: 320 },
+                children: [
+                  makeRtlRun(
+                    "احتراماً به استحضار می‌رساند در مورخ  " +
+                      formattedDate +
+                      "  افراد مشروحه در قسمت مزرعه شماره 3 جهت انجام امور مربوطه در ساعات غیر اداری مشغول به کار می‌باشند، لذا خواهشمند است نسبت به تهیه نهار جهت پرسنل ذکر شده دستورات لازم و مقتضی را صادر فرمایید.",
+                    9,
+                    false
+                  )
+                ]
+              }),
+              mainTable,
+              new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                bidirectional: true,
+                spacing: { before: 120, after: 120 },
+                children: [makeRtlRun("", 6, false)]
+              }),
+              sigTable
+            ]
+          }
+        ]
+      });
+
+      try {
+        const blob = await Packer.toBlob(doc);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = ("form_ezafekari_nahar_" + formattedDate + ".docx").replace(/\//g, "-");
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        showAlert("globalAlert", "فایل داکیومنت A5 با موفقیت ساخته و دانلود شد.", "success");
+      } catch (err) {
+        showAlert("globalAlert", "خطا در ساخت فایل داکیومنت: " + (err && err.message ? err.message : err), "error");
+      }
+    }
+
     function exportLunchExcel() {
       if (!window.XLSX) {
         showAlert("globalAlert", "کتابخانه اکسل (SheetJS) بارگذاری نشده است.", "error");
@@ -1471,13 +1992,13 @@
           "تاریخ شمسی": toEnglishDigits(r.jalali_date || ""),
           "مدت": formatDuration(r.total_minutes),
           "دقیقه کل": Number(r.total_minutes) || 0,
-          "توضیحات": r.description || ""
+          "شرح فعالیت": r.description || ""
         };
       });
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(matrixRows.length ? matrixRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]), "جدول ماتریسی اضافه‌کاری");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows.length ? detailRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]), "ریز ثبت‌ها و توضیحات");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows.length ? detailRows : [{ "پیام": "در بازه انتخابی رکوردی یافت نشد" }]), "ریز ثبت‌ها و شرح فعالیت");
 
       const fileName = ("overtime_matrix_" + (fromDate || "all") + "_" + (toDate || "all") + ".xlsx").replace(/\//g, "-");
       XLSX.writeFile(wb, fileName);
@@ -1493,6 +2014,8 @@
       const today = getTodayJalali();
       const agencyDateEl = document.getElementById("agencyDateInput");
       if (today && agencyDateEl && !agencyDateEl.value) agencyDateEl.value = today;
+      const docxDateEl = document.getElementById("docxDateInput");
+      if (today && docxDateEl && !docxDateEl.value) docxDateEl.value = today;
       loadAllData();
     }
 
@@ -1506,6 +2029,9 @@
       updateClockAndDate();
       setInterval(updateClockAndDate, 1000);
 
+      populateActivitySelect("");
+      renderActivityChips();
+
       [
         "recordDateInput",
         "filterDateFrom",
@@ -1513,6 +2039,7 @@
         "agencyDateInput",
         "lunchDateFrom",
         "lunchDateTo",
+        "docxDateInput",
         "exportDateFrom",
         "exportDateTo"
       ].forEach(attachJalaliAutoSlash);
@@ -1533,6 +2060,49 @@
         else if (action === "edit-agency") startEditAgency(id);
         else if (action === "delete-agency") deleteAgency(id);
         else if (action === "toggle-agency") toggleAgencyPaid(id, actionBtn.dataset.nextPaid === "true");
+        else if (action === "edit-activity") startEditActivityTitle(actionBtn.dataset.index);
+        else if (action === "delete-activity") deleteActivityTitle(actionBtn.dataset.index);
+      });
+
+      document.getElementById("toggleActivityManagerBtn").addEventListener("click", function () {
+        const box = document.getElementById("activityManagerBox");
+        box.classList.toggle("hidden");
+      });
+
+      document.getElementById("saveActivityTitleBtn").addEventListener("click", function () {
+        const inputEl = document.getElementById("newActivityTitleInput");
+        const title = normalizePersianText(inputEl.value);
+        if (!title) {
+          showAlert("globalAlert", "لطفاً عنوان شرح فعالیت را وارد کنید.", "error");
+          return;
+        }
+        const editIdxStr = document.getElementById("editingActivityIndex").value;
+        if (editIdxStr !== "") {
+          const idx = Number(editIdxStr);
+          if (!Number.isNaN(idx) && activityTitles[idx] !== undefined) {
+            activityTitles[idx] = title;
+            saveActivityTitles(activityTitles);
+            populateActivitySelect(title);
+            renderActivityChips();
+            resetActivityEditor();
+            showAlert("globalAlert", "عنوان شرح فعالیت ویرایش شد.", "success");
+            return;
+          }
+        }
+        if (activityTitles.includes(title)) {
+          showAlert("globalAlert", "این عنوان قبلاً در لیست وجود دارد.", "error");
+          return;
+        }
+        activityTitles.push(title);
+        saveActivityTitles(activityTitles);
+        populateActivitySelect(title);
+        renderActivityChips();
+        resetActivityEditor();
+        showAlert("globalAlert", "عنوان جدید به شرح فعالیت اضافه شد.", "success");
+      });
+
+      document.getElementById("cancelEditActivityBtn").addEventListener("click", function () {
+        resetActivityEditor();
       });
 
       const savedAuth = getSavedRememberData();
@@ -1614,7 +2184,7 @@
         const hours = Math.max(0, parseInt(document.getElementById("recordHoursInput").value, 10) || 0);
         const minutes = Math.max(0, Math.min(59, parseInt(document.getElementById("recordMinutesInput").value, 10) || 0));
         const totalMinutes = hours * 60 + minutes;
-        const description = document.getElementById("recordDescInput").value.trim();
+        const description = document.getElementById("recordDescSelect").value.trim();
         const selectedStaff = staffList.find(function (s) { return String(s.id) === String(staffId); });
         const payload = {
           staff_id: staffId || null,
@@ -1727,6 +2297,9 @@
         document.getElementById(id).addEventListener("input", renderLunchTable);
       });
       document.getElementById("exportLunchExcelBtn").addEventListener("click", exportLunchExcel);
+
+      document.getElementById("docxDateInput").addEventListener("input", renderDocxPreviewTable);
+      document.getElementById("exportDocxA5Btn").addEventListener("click", exportA5DocxFile);
 
       document.addEventListener("focusin", function (e) {
         if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) && window.innerWidth <= 768) {
