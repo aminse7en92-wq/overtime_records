@@ -424,6 +424,105 @@
       }
     }
 
+    .dash-month-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: var(--surface-color);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .dash-month-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+
+    .dash-month-select-wrap label {
+      margin: 0;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .dash-month-select-wrap select {
+      flex: 1 1 200px;
+      min-width: 170px;
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .bar-chart-row {
+      display: grid;
+      grid-template-columns: minmax(125px, 165px) 1fr auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bar-chart-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-chart-track {
+      width: 100%;
+      height: 22px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-chart-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1e40af 0%, #2563eb 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+      min-width: 2%;
+    }
+
+    .bar-chart-fill.selected-cycle {
+      background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+    }
+
+    .bar-chart-value {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 768px) {
+      .bar-chart-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+
+      .bar-chart-track {
+        height: 18px;
+      }
+    }
+
     body.keyboard-open .tabs {
       display: none !important;
     }
@@ -501,42 +600,36 @@
 
       <!-- تب ۱: داشبورد -->
       <section id="dashboardTab" class="tab-panel">
+        <div class="dash-month-bar">
+          <div class="dash-month-select-wrap">
+            <label for="dashboardCycleSelect">دوره ماهانه (۲۵ تا ۲۵ ماه بعد):</label>
+            <select id="dashboardCycleSelect"></select>
+          </div>
+          <div id="dashboardCycleRangeHint" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;"></div>
+        </div>
+
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-label">تعداد کل پرسنل فعال</div>
-            <div id="statStaffCount" class="stat-value">0</div>
+            <div id="statStaffCount" class="stat-value">۰</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">تعداد کل ردیف‌های ثبت‌شده</div>
-            <div id="statRecordsCount" class="stat-value">0</div>
+            <div class="stat-label">جمع اضافه‌کاری دوره انتخاب‌شده</div>
+            <div id="statCycleOvertimeDuration" class="stat-value">۰۰:۰۰</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">مجموع کل اضافه‌کاری</div>
-            <div id="statTotalDuration" class="stat-value">00:00</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">اضافه‌کاری امروز</div>
-            <div id="statTodayDuration" class="stat-value">00:00</div>
+            <div class="stat-label">تعداد ثبت‌ها در این دوره</div>
+            <div id="statCycleRecordsCount" class="stat-value">۰</div>
           </div>
         </div>
 
         <div class="card">
-          <h2 style="margin: 0 0 12px 0; font-size: 1.05rem;">آخرین اضافه‌کاری‌های ثبت‌شده</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>کد پرسنلی</th>
-                  <th>نام و نام خانوادگی</th>
-                  <th>تاریخ</th>
-                  <th>مدت (ساعت:دقیقه)</th>
-                  <th>شرح فعالیت</th>
-                </tr>
-              </thead>
-              <tbody id="recentRecordsBody">
-                <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">در حال بارگذاری...</td></tr>
-              </tbody>
-            </table>
+          <h2 style="margin: 0 0 6px 0; font-size: 1.05rem;">نمودار میله‌ای میزان اضافه‌کاری هر ماه (دوره‌های ۲۵ تا ۲۵)</h2>
+          <p style="margin: 0 0 14px 0; font-size: 0.84rem; color: var(--text-muted);">
+            مقایسه ساده مجموع ساعت اضافه‌کاری در هر بازه ماهانه (از ۲۵ هر ماه تا ۲۵ ماه بعد).
+          </p>
+          <div id="monthlyOvertimeBarChart" class="bar-chart-list">
+            <div style="text-align:center; color: var(--text-muted); padding: 14px;">در حال بارگذاری نمودار...</div>
           </div>
         </div>
       </section>
@@ -1258,40 +1351,189 @@
       });
     }
 
-    function renderDashboard() {
-      const todayJalali = getTodayJalali();
-      let totalMins = 0;
-      let todayMins = 0;
+    const PERSIAN_MONTH_NAMES = {
+      "01": "فروردین",
+      "02": "اردیبهشت",
+      "03": "خرداد",
+      "04": "تیر",
+      "05": "مرداد",
+      "06": "شهریور",
+      "07": "مهر",
+      "08": "آبان",
+      "09": "آذر",
+      "10": "دی",
+      "11": "بهمن",
+      "12": "اسفند"
+    };
+
+    function getNextCycleYearMonth(yearStr, monthStr) {
+      let y = parseInt(yearStr, 10);
+      let m = parseInt(monthStr, 10);
+      if (Number.isNaN(y) || Number.isNaN(m)) return { year: yearStr, month: monthStr };
+      m += 1;
+      if (m > 12) {
+        m = 1;
+        y += 1;
+      }
+      return {
+        year: String(y).padStart(4, "0"),
+        month: String(m).padStart(2, "0")
+      };
+    }
+
+    function getPrevCycleYearMonth(yearStr, monthStr) {
+      let y = parseInt(yearStr, 10);
+      let m = parseInt(monthStr, 10);
+      if (Number.isNaN(y) || Number.isNaN(m)) return { year: yearStr, month: monthStr };
+      m -= 1;
+      if (m < 1) {
+        m = 12;
+        y -= 1;
+      }
+      return {
+        year: String(y).padStart(4, "0"),
+        month: String(m).padStart(2, "0")
+      };
+    }
+
+    // Cycle key "YYYY/MM" represents period from YYYY/MM/25 up to (nextYear/nextMonth/25)
+    function getCycleKeyFromCanonDate(canonDate) {
+      const clean = canonicalJalaliDate(canonDate || "");
+      const parts = clean.split("/");
+      if (parts.length !== 3) return "";
+      const y = parts[0];
+      const m = parts[1];
+      const d = parseInt(parts[2], 10);
+      if (!y || !m || Number.isNaN(d)) return "";
+      if (d > 25) {
+        return y + "/" + m;
+      }
+      const prev = getPrevCycleYearMonth(y, m);
+      return prev.year + "/" + prev.month;
+    }
+
+    function formatCycleLabel(cycleKey) {
+      const parts = String(cycleKey || "").split("/");
+      if (parts.length !== 2) return toPersianDigits(cycleKey || "");
+      const y = parts[0];
+      const m = parts[1];
+      const nxt = getNextCycleYearMonth(y, m);
+      const startDate = y + "/" + m + "/25";
+      const endDate = nxt.year + "/" + nxt.month + "/25";
+      const mName = PERSIAN_MONTH_NAMES[m] || m;
+      const nxtName = PERSIAN_MONTH_NAMES[nxt.month] || nxt.month;
+      return "دوره " + mName + " تا " + nxtName + " (" + toPersianDigits(startDate) + " تا " + toPersianDigits(endDate) + ")";
+    }
+
+    function getDefaultCurrentCycleKey() {
+      const todayCanon = canonicalJalaliDate(getTodayJalali() || "");
+      const fromToday = getCycleKeyFromCanonDate(todayCanon);
+      if (fromToday) return fromToday;
+      return "1405/09";
+    }
+
+    function buildMonthlyCycleTotals() {
+      const cycleTotals = new Map();
+      const defaultKey = getDefaultCurrentCycleKey();
+      cycleTotals.set(defaultKey, { key: defaultKey, totalMins: 0, count: 0 });
 
       recordsList.forEach(function (r) {
-        const m = Number(r.total_minutes) || 0;
-        totalMins += m;
-        const recDate = toEnglishDigits(r.jalali_date || "");
-        if (todayJalali && recDate === todayJalali) todayMins += m;
+        const canon = canonicalJalaliDate(r.jalali_date || "");
+        const key = getCycleKeyFromCanonDate(canon);
+        if (!key) return;
+        if (!cycleTotals.has(key)) {
+          cycleTotals.set(key, { key: key, totalMins: 0, count: 0 });
+        }
+        const item = cycleTotals.get(key);
+        item.totalMins += Math.max(0, Number(r.total_minutes) || 0);
+        item.count += 1;
       });
 
-      document.getElementById("statStaffCount").textContent = toPersianDigits(staffList.length);
-      document.getElementById("statRecordsCount").textContent = toPersianDigits(recordsList.length);
-      document.getElementById("statTotalDuration").textContent = toPersianDigits(formatDuration(totalMins));
-      document.getElementById("statTodayDuration").textContent = toPersianDigits(formatDuration(todayMins));
+      return Array.from(cycleTotals.values()).sort(function (a, b) {
+        return a.key.localeCompare(b.key, "en");
+      });
+    }
 
-      const recentBody = document.getElementById("recentRecordsBody");
-      const recent = recordsList.slice(0, 8);
-      if (recent.length === 0) {
-        recentBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">هنوز سابقه اضافه‌کاری ثبت نشده است.</td></tr>';
+    function syncDashboardCycleSelect(cycles) {
+      const select = document.getElementById("dashboardCycleSelect");
+      if (!select) return;
+
+      const prevSelected = select.value;
+      const defaultKey = getDefaultCurrentCycleKey();
+
+      select.innerHTML = "";
+      cycles.slice().reverse().forEach(function (c) {
+        const opt = document.createElement("option");
+        opt.value = c.key;
+        opt.textContent = formatCycleLabel(c.key);
+        select.appendChild(opt);
+      });
+
+      if (prevSelected && Array.from(select.options).some(function (o) { return o.value === prevSelected; })) {
+        select.value = prevSelected;
+      } else if (Array.from(select.options).some(function (o) { return o.value === defaultKey; })) {
+        select.value = defaultKey;
+      } else if (select.options.length > 0) {
+        select.value = select.options[0].value;
+      }
+    }
+
+    function renderMonthlyBarChart(cycles, selectedKey) {
+      const chartEl = document.getElementById("monthlyOvertimeBarChart");
+      if (!chartEl) return;
+
+      if (!cycles || cycles.length === 0) {
+        chartEl.innerHTML = '<div style="text-align:center; color: var(--text-muted); padding: 14px;">هنوز اضافه‌کاری ثبت نشده است.</div>';
         return;
       }
 
-      recentBody.innerHTML = recent.map(function (r) {
-        const info = getStaffInfo(r);
-        return "<tr>" +
-          "<td>" + toPersianDigits(info.code) + "</td>" +
-          "<td>" + info.name + "</td>" +
-          "<td>" + toPersianDigits(r.jalali_date || "") + "</td>" +
-          '<td><span class="badge">' + toPersianDigits(formatDuration(r.total_minutes)) + "</span></td>" +
-          "<td>" + (r.description || "-") + "</td>" +
-          "</tr>";
+      let maxMins = 0;
+      cycles.forEach(function (c) {
+        if (c.totalMins > maxMins) maxMins = c.totalMins;
+      });
+
+      chartEl.innerHTML = cycles.map(function (c) {
+        const pct = maxMins > 0 ? Math.max(2, Math.round((c.totalMins / maxMins) * 100)) : 0;
+        const isSelected = c.key === selectedKey;
+        const parts = c.key.split("/");
+        const nxt = parts.length === 2 ? getNextCycleYearMonth(parts[0], parts[1]) : { year: "", month: "" };
+        const shortLabel = parts.length === 2
+          ? (PERSIAN_MONTH_NAMES[parts[1]] || parts[1]) + " (" + toPersianDigits(parts[1] + "/25") + " تا " + toPersianDigits(nxt.month + "/25") + ")"
+          : toPersianDigits(c.key);
+
+        return '<div class="bar-chart-row">' +
+          '<div class="bar-chart-label" title="' + escapeHtmlAttr(formatCycleLabel(c.key)) + '">' + shortLabel + '</div>' +
+          '<div class="bar-chart-track">' +
+            '<div class="bar-chart-fill' + (isSelected ? " selected-cycle" : "") + '" style="width: ' + (c.totalMins > 0 ? pct : 0) + '%;"></div>' +
+          '</div>' +
+          '<div class="bar-chart-value">' + toPersianDigits(formatDuration(c.totalMins)) + '</div>' +
+          '</div>';
       }).join("");
+    }
+
+    function renderDashboard() {
+      const cycles = buildMonthlyCycleTotals();
+      syncDashboardCycleSelect(cycles);
+
+      const selectEl = document.getElementById("dashboardCycleSelect");
+      const selectedKey = (selectEl && selectEl.value) || getDefaultCurrentCycleKey();
+      const currentCycle = cycles.find(function (c) { return c.key === selectedKey; }) || {
+        key: selectedKey,
+        totalMins: 0,
+        count: 0
+      };
+
+      const staffCountEl = document.getElementById("statStaffCount");
+      const cycleDurEl = document.getElementById("statCycleOvertimeDuration");
+      const cycleCountEl = document.getElementById("statCycleRecordsCount");
+      const hintEl = document.getElementById("dashboardCycleRangeHint");
+
+      if (staffCountEl) staffCountEl.textContent = toPersianDigits(staffList.length);
+      if (cycleDurEl) cycleDurEl.textContent = toPersianDigits(formatDuration(currentCycle.totalMins));
+      if (cycleCountEl) cycleCountEl.textContent = toPersianDigits(currentCycle.count);
+      if (hintEl) hintEl.textContent = formatCycleLabel(selectedKey);
+
+      renderMonthlyBarChart(cycles, selectedKey);
     }
 
     function renderRecordsTable() {
@@ -2401,6 +2643,7 @@
       });
       document.getElementById("exportLunchExcelBtn").addEventListener("click", exportLunchExcel);
 
+      document.getElementById("dashboardCycleSelect").addEventListener("change", renderDashboard);
       document.getElementById("docxDateInput").addEventListener("input", renderDocxPreviewTable);
       document.getElementById("exportDocxA5Btn").addEventListener("click", exportA5DocxFile);
 
