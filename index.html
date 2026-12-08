@@ -1604,31 +1604,55 @@
       }).join("");
     }
 
+    function canonicalJalaliDate(rawDate) {
+      const clean = toEnglishDigits(rawDate || "").replace(/[^0-9/]/g, "").trim();
+      const parts = clean.split("/").filter(Boolean);
+      if (parts.length !== 3) return clean;
+      const y = parts[0];
+      const m = String(Number(parts[1]) || parts[1]).padStart(2, "0");
+      const d = String(Number(parts[2]) || parts[2]).padStart(2, "0");
+      return y + "/" + m + "/" + d;
+    }
+
     function getRecordsForDocxDate() {
       const dateEl = document.getElementById("docxDateInput");
-      const targetDate = toEnglishDigits(dateEl ? dateEl.value : "");
-      if (!targetDate) return { targetDate: "", rows: [] };
+      const rawInput = toEnglishDigits(dateEl ? dateEl.value : "");
+      const targetCanon = canonicalJalaliDate(rawInput);
+      if (!targetCanon) return { targetDate: "", rows: [] };
 
       const matched = recordsList.filter(function (r) {
-        return toEnglishDigits(r.jalali_date || "") === targetDate;
+        const recCanon = canonicalJalaliDate(r.jalali_date || "");
+        return recCanon === targetCanon;
       });
 
-      // Deduplicate by person on the same date while combining activity descriptions if needed
       const personMap = new Map();
-      matched.forEach(function (r) {
+      matched.forEach(function (r, idx) {
         const info = getStaffInfo(r);
-        const key = info.code + "__" + info.name;
+        const normCode = normalizePersianText(info.code || "").replace(/\s+/g, "");
+        const normName = normalizePersianText(info.name || "");
+        const staffKey = r.staff_id
+          ? "id_" + String(r.staff_id)
+          : (normCode && normCode !== "-"
+              ? "code_" + normCode
+              : (normName ? "name_" + normName : "row_" + idx));
+
         const desc = normalizePersianText(r.description || "");
-        if (!personMap.has(key)) {
-          personMap.set(key, {
+        if (!personMap.has(staffKey)) {
+          personMap.set(staffKey, {
             code: info.code,
             name: info.name,
             activities: desc ? [desc] : [],
             totalMins: Number(r.total_minutes) || 0
           });
         } else {
-          const existing = personMap.get(key);
+          const existing = personMap.get(staffKey);
           existing.totalMins += Number(r.total_minutes) || 0;
+          if (!existing.code || existing.code === "-") {
+            existing.code = info.code;
+          }
+          if (!existing.name || existing.name === "نامشخص") {
+            existing.name = info.name;
+          }
           if (desc && !existing.activities.includes(desc)) {
             existing.activities.push(desc);
           }
@@ -1644,7 +1668,7 @@
         };
       });
 
-      return { targetDate: targetDate, rows: rows };
+      return { targetDate: targetCanon, rows: rows };
     }
 
     function renderDocxPreviewTable() {
